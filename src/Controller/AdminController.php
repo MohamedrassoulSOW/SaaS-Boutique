@@ -293,7 +293,8 @@ class AdminController extends AbstractController
 
             return $this->redirectToRoute('admin_admins');
         }
-        if ($user->getId() === $this->getUser()?->getId()) {
+        $connectedUser = $this->getUser();
+        if ($connectedUser instanceof User && $user->getId() === $connectedUser->getId()) {
             $this->addFlash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');
 
             return $this->redirectToRoute('admin_admins');
@@ -346,7 +347,8 @@ class AdminController extends AbstractController
 
             return $this->redirectToRoute('admin_admins');
         }
-        if ($user->getId() === $this->getUser()?->getId()) {
+        $connectedUser = $this->getUser();
+        if ($connectedUser instanceof User && $user->getId() === $connectedUser->getId()) {
             $this->addFlash('danger', 'Vous ne pouvez pas suspendre votre propre compte.');
 
             return $this->redirectToRoute('admin_admins');
@@ -1186,10 +1188,13 @@ class AdminController extends AbstractController
     }
 
     #[Route('/activity', name: 'admin_activity')]
-    public function activity(ActivityLogRepository $logs): Response
+    public function activity(Request $request, ActivityLogRepository $logs): Response
     {
+        $search = trim((string) $request->query->get('q', ''));
+
         return $this->render('admin/activity.html.twig', [
-            'logs' => $logs->findBy([], ['createdAt' => 'DESC'], 200),
+            'logs' => $logs->searchPlatform($search, 200),
+            'search' => $search,
         ]);
     }
 

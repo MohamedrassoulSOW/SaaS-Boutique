@@ -5,22 +5,68 @@
 {% block title %}{{ app_name }} — {{ app_tagline }}{% endblock %}
 
 {% block content %}
-<section class="mkt-hero">
+<section class="mkt-hero mkt-home-hero">
     <div class="mkt-hero-media" aria-hidden="true">
         <img
             src="{{ asset('images/ndamstore-1-2.jpg') }}?v=1"
             alt=""
             width="1200"
             height="800"
+            fetchpriority="high"
+            loading="eager"
         >
     </div>
     <div class="mkt-hero-scrim" aria-hidden="true"></div>
     <div class="mkt-hero-inner mkt-wrap">
-        <h1 class="mkt-hero-title reveal-up delay-1">{{ app_tagline }}</h1>
-        <p class="mkt-hero-lead reveal-up delay-2">Pilotez ventes, inventaires et équipes multi-entreprises depuis un seul espace pensé pour votre commerce.</p>
-        <div class="mkt-hero-actions reveal-up delay-3">
+        <div class="mkt-hero-badge reveal-up delay-1"><i class="bi bi-stars"></i> Gestion commerciale multi-sites</div>
+        <h1 class="mkt-hero-title reveal-up delay-2">La croissance de votre entreprise,<br><span>dans un seul tableau de bord.</span></h1>
+        <p class="mkt-hero-lead reveal-up delay-3">Centralisez vos ventes, votre stock, vos équipes et vos finances pour accélérer votre activité sans friction.</p>
+        <div class="mkt-hero-actions reveal-up delay-4">
             <a class="mkt-btn mkt-btn-primary" href="{{ path('app_contact') }}">Parler à un conseiller</a>
             <a class="mkt-btn mkt-btn-ghost" href="{{ path('app_login') }}">Se connecter</a>
+        </div>
+
+        <div class="mkt-home-trust reveal-up delay-5">
+            <span class="mkt-trust-pill"><strong>+40%</strong> productivité</span>
+            <span class="mkt-trust-pill"><strong>1 plateforme</strong> centralisée</span>
+            <span class="mkt-trust-pill"><strong>24/7</strong> suivi</span>
+        </div>
+
+        <div class="mkt-hero-panel reveal-up delay-5">
+            <div class="mkt-panel-card">
+                <span class="mkt-panel-label">Ventes du jour</span>
+                <strong>1 284 500</strong>
+                <small>FCFA • +18,4% vs hier</small>
+            </div>
+            <div class="mkt-panel-card mkt-panel-card--muted">
+                <span class="mkt-panel-label">Stock critique</span>
+                <strong>07</strong>
+                <small>articles à réassortir</small>
+            </div>
+            <div class="mkt-panel-card mkt-panel-card--success">
+                <span class="mkt-panel-label">Équipe active</span>
+                <strong>18</strong>
+                <small>personnes connectées</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mkt-section mkt-spotlight-section">
+    <div class="mkt-wrap">
+        <div class="mkt-trust-bar reveal-up">
+            <div class="mkt-trust-figure">
+                <strong>1 plateforme</strong>
+                <span>pour gérer la caisse, le stock et les équipes</span>
+            </div>
+            <div class="mkt-trust-figure">
+                <strong>100%</strong>
+                <span>centralisé et traçable</span>
+            </div>
+            <div class="mkt-trust-figure">
+                <strong>F CFA</strong>
+                <span>facturation locale</span>
+            </div>
         </div>
     </div>
 </section>
@@ -30,99 +76,113 @@
         <div class="mkt-platform-intro reveal-up">
             <p class="mkt-kicker">Une plateforme</p>
             <h2 class="mkt-h2 mkt-h2--wide">Conçue pour le rythme réel d'une entreprise.</h2>
-            <p class="mkt-lead mkt-lead-wide">Ventes multi-articles, stock à jour, factures PDF et comptes agents — sans quitter le comptoir.</p>
+            <p class="mkt-lead mkt-lead-wide">Toute votre activité alignée sur un seul système : vente rapide, stock fiable, équipe mobilisée et reporting clair.</p>
+        </div>
+
+        <div class="mkt-home-overview-grid reveal-up">
+            <article class="mkt-home-card">
+                <div class="mkt-home-card-head">
+                    <div class="mkt-home-icon"><i class="bi bi-cart3"></i></div>
+                    <h3>Vente fluide</h3>
+                </div>
+                <p>Une caisse rapide, intuitive et pensée pour les lignes à fort débit.</p>
+            </article>
+            <article class="mkt-home-card">
+                <div class="mkt-home-card-head">
+                    <div class="mkt-home-icon"><i class="bi bi-box-seam"></i></div>
+                    <h3>Stock piloté</h3>
+                </div>
+                <p>Suivi précis des mouvements, achats et ruptures avec alertes intelligentes.</p>
+            </article>
+            <article class="mkt-home-card">
+                <div class="mkt-home-card-head">
+                    <div class="mkt-home-icon"><i class="bi bi-people"></i></div>
+                    <h3>Équipe alignée</h3>
+                </div>
+                <p>Rôles, permissions et responsabilités réparties sans confusion.</p>
+            </article>
         </div>
     </div>
 </section>
 
-<section class="mkt-section mkt-devices-section">
-    <div class="mkt-wrap">
-        <div class="mkt-devices-grid reveal-up">
+<section class="mkt-section mkt-home-showcase">
+    <div class="mkt-wrap mkt-home-showcase-grid">
+        <div class="mkt-showcase-media reveal-up">
+            <img
+                src="{{ asset('images/ndamstore-3.jpg') }}?v=1"
+                alt="Plateforme de gestion {{ app_name }}"
+                width="1200"
+                height="900"
+                loading="lazy"
+            >
+            <div class="mkt-showcase-badge"><i class="bi bi-graph-up-arrow"></i> En temps réel</div>
+        </div>
 
-            <div class="mkt-device-card mkt-device-pos">
-                <div class="mkt-device-visual">
-                    <img src="{{ asset('images/ndamstore-2.jpg') }}?v=1" alt="Interface caisse {{ app_name }}" loading="lazy" width="1200" height="800">
+        <div class="mkt-home-showcase-copy reveal-up delay-1">
+            <p class="mkt-kicker">Vue d'ensemble</p>
+            <h2 class="mkt-h2">Un espace de gestion pensé pour la performance.</h2>
+            <p class="mkt-lead">Chaque action compte : les ventes, les achats, les stocks et les comptes sont visibles en temps réel pour garder le contrôle sur tout votre écosystème.</p>
+            <ul class="mkt-check-list">
+                <li><i class="bi bi-check-circle-fill"></i> Factures, paiements et suivi coûts</li>
+                <li><i class="bi bi-check-circle-fill"></i> Inventaire et mouvements en temps réel</li>
+                <li><i class="bi bi-check-circle-fill"></i> Tableau de bord clair et actionnable</li>
+            </ul>
+
+            <div class="mkt-home-dashboard" aria-label="Aperçu du tableau de bord">
+                <div class="mkt-dashboard-header">
+                    <div class="mkt-dashboard-dots"><span></span><span></span><span></span></div>
+                    <span>Dashboard</span>
                 </div>
-                <div class="mkt-device-overlay">
-                    <h3>Conçue pour le rythme réel d'une entreprise.</h3>
-                    <ul class="mkt-device-checklist">
-                        <li><i class="bi bi-check-circle-fill"></i> Ventes multi-articles</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Stock à jour</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Factures PDF</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Comptes agents</li>
-                    </ul>
-                    <div class="mkt-device-footer">
-                        <span><i class="bi bi-lightning-charge-fill"></i> Rapide</span>
-                        <span><i class="bi bi-shield-check"></i> Fiable</span>
-                        <span><i class="bi bi-hand-thumbs-up-fill"></i> Simple</span>
-                        <span><i class="bi bi-grid-3x3-gap-fill"></i> Complet</span>
+                <div class="mkt-dashboard-body">
+                    <div class="mkt-mini-metric">
+                        <span>CA mensuel</span>
+                        <strong>3,6 M</strong>
+                        <em>+12.8%</em>
+                    </div>
+                    <div class="mkt-mini-chart">
+                        <span style="height: 28%"></span>
+                        <span style="height: 42%"></span>
+                        <span style="height: 35%"></span>
+                        <span style="height: 62%"></span>
+                        <span style="height: 74%"></span>
+                        <span style="height: 58%"></span>
+                        <span style="height: 86%"></span>
+                    </div>
+                    <div class="mkt-activity-list">
+                        <div><span>Ventes</span><strong>184</strong></div>
+                        <div><span>Achats</span><strong>36</strong></div>
+                        <div><span>Ruptures</span><strong>04</strong></div>
                     </div>
                 </div>
             </div>
-
-            <div class="mkt-device-card mkt-device-laptop">
-                <div class="mkt-device-visual">
-                    <img src="{{ asset('images/ndamstore-1.jpg') }}?v=1" alt="Interface multi-sites {{ app_name }}" loading="lazy" width="1200" height="800">
-                </div>
-                <div class="mkt-device-overlay">
-                    <h3>Une équipe, plusieurs points de vente.</h3>
-                    <p class="mkt-device-desc">NdamStore multi-site centralise la gestion de vos boutiques, ateliers et entrepôts — vos données, vos règles, partout.</p>
-                    <div class="mkt-device-icon-grid">
-                        <div class="mkt-device-icon-item">
-                            <i class="bi bi-buildings"></i>
-                            <span>Entreprise</span>
-                        </div>
-                        <div class="mkt-device-icon-item">
-                            <i class="bi bi-people-fill"></i>
-                            <span>Agents</span>
-                        </div>
-                        <div class="mkt-device-icon-item">
-                            <i class="bi bi-shield-lock-fill"></i>
-                            <span>Données sécurisées</span>
-                        </div>
-                        <div class="mkt-device-icon-item">
-                            <i class="bi bi-phone-fill"></i>
-                            <span>Web &amp; Mobile</span>
-                        </div>
-                    </div>
-                    <ul class="mkt-device-checklist mkt-device-checklist--small">
-                        <li><i class="bi bi-check2"></i> Contrats d'agents</li>
-                        <li><i class="bi bi-check2"></i> Abonnements mensuels ou annuels</li>
-                        <li><i class="bi bi-check2"></i> Règles d'accès par rôle</li>
-                    </ul>
-                    <p class="mkt-device-footnote">Tout est configurable depuis votre tableau de bord administrateur.</p>
-                </div>
-            </div>
-
         </div>
     </div>
 </section>
 
-<section class="mkt-section mkt-gestes-section">
+<section class="mkt-section mkt-section-tint mkt-flow-section">
     <div class="mkt-wrap">
-        <p class="mkt-kicker reveal-up">Ce que vous gagnez</p>
-        <h2 class="mkt-h2 reveal-up delay-1">Trois gestes. Toute votre opération.</h2>
-        <div class="mkt-gestes-grid">
-            <div class="mkt-geste-card reveal-up delay-1">
-                <div class="mkt-geste-icon">
-                    <i class="bi bi-cart-check-fill"></i>
-                </div>
+        <div class="mkt-flow-header reveal-up">
+            <p class="mkt-kicker">Comment ça marche</p>
+            <h2 class="mkt-h2">Trois gestes. Toute votre opération.</h2>
+        </div>
+        <div class="mkt-home-step-grid">
+            <div class="mkt-step-card reveal-up delay-1">
+                <div class="mkt-step-number">01</div>
+                <div class="mkt-step-icon"><i class="bi bi-cart-check-fill"></i></div>
                 <h3>Vendre vite</h3>
-                <p>Caisse multi-lignes, clients optionnels, tickets et factures en F CFA.</p>
+                <p>La caisse et les paiements sont pensés pour des ventes rapides, fiables et fluides.</p>
             </div>
-            <div class="mkt-geste-card reveal-up delay-2">
-                <div class="mkt-geste-icon">
-                    <i class="bi bi-clipboard-data-fill"></i>
-                </div>
+            <div class="mkt-step-card reveal-up delay-2">
+                <div class="mkt-step-number">02</div>
+                <div class="mkt-step-icon"><i class="bi bi-clipboard-data-fill"></i></div>
                 <h3>Garder le stock juste</h3>
-                <p>Mouvements, achats, inventaires et alertes de rupture.</p>
+                <p>Mouvements, commandes et alertes pour protéger votre disponibilité et vos marges.</p>
             </div>
-            <div class="mkt-geste-card reveal-up delay-3">
-                <div class="mkt-geste-icon">
-                    <i class="bi bi-person-badge-fill"></i>
-                </div>
+            <div class="mkt-step-card reveal-up delay-3">
+                <div class="mkt-step-number">03</div>
+                <div class="mkt-step-icon"><i class="bi bi-person-badge-fill"></i></div>
                 <h3>Diriger l'équipe</h3>
-                <p>Rôles caissier, magasinier ou responsable — chaque accès à sa place.</p>
+                <p>Chaque utilisateur a sa place, ses tâches et ses responsabilités sans friction.</p>
             </div>
         </div>
     </div>
@@ -132,23 +192,8 @@
     <div class="mkt-wrap">
         <div class="mkt-interface-header reveal-up">
             <p class="mkt-kicker">Captures d'écran</p>
-            <h2 class="mkt-h2">Découvrez l'interface</h2>
-            <p class="mkt-lead">Un tableau de bord clair pour suivre vos ventes, stocks et finances en un coup d'œil. Tout est centralisé, rien ne vous échappe.</p>
-        </div>
-    </div>
-</section>
-
-<section class="mkt-section mkt-screenshots-section">
-    <div class="mkt-wrap">
-        <div class="mkt-screenshot-duo reveal-up">
-            <figure class="mkt-screenshot-card">
-                <img src="{{ asset('images/ndamstore-1.jpg') }}?v=1" alt="Vue d'ensemble du tableau de bord" width="1200" height="800" loading="lazy">
-                <figcaption>Tableau de bord — ventes, stocks et finances centralisés</figcaption>
-            </figure>
-            <figure class="mkt-screenshot-card">
-                <img src="{{ asset('images/ndamstore-3.jpg') }}?v=1" alt="Gestion des produits et catalogues" width="1200" height="800" loading="lazy">
-                <figcaption>Catalogue — produits, prix, catégories et marges</figcaption>
-            </figure>
+            <h2 class="mkt-h2">Une interface claire, moderne et efficace.</h2>
+            <p class="mkt-lead">Tout est centralisé pour que vous puissiez suivre, décider et agir rapidement sans perdre de temps.</p>
         </div>
     </div>
 </section>
@@ -156,7 +201,7 @@
 <section class="mkt-section mkt-cta-band">
     <div class="mkt-wrap reveal-up">
         <h2 class="mkt-h2">Prêt à équiper vos entreprises ?</h2>
-        <p class="mkt-lead">Écrivez-nous : on active votre espace entrepreneur et on vous accompagne.</p>
+        <p class="mkt-lead">Écrivez-nous : on active votre espace entrepreneur et on vous accompagne dans votre croissance.</p>
         <a class="mkt-btn mkt-btn-primary" href="{{ path('app_contact') }}">Nous contacter</a>
     </div>
 </section>
@@ -164,279 +209,437 @@
 
 {% block stylesheets %}
 <style>
-/* —— Platform intro —— */
-.mkt-platform-section {
-    padding-bottom: 0;
-}
-.mkt-platform-intro {
-    text-align: center;
-    max-width: 640px;
-    margin: 0 auto;
-}
-.mkt-h2--wide {
-    max-width: none;
+.mkt-home-hero {
+    position: relative;
+    min-height: 104vh;
 }
 
-/* —— Device cards —— */
-.mkt-devices-section {
-    padding-top: 2.5rem;
+.mkt-home-hero .mkt-hero-inner {
+    padding-top: 8.5rem;
+    padding-bottom: 4rem;
 }
-.mkt-devices-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-    align-items: stretch;
+
+.mkt-home-hero .mkt-hero-title span {
+    color: rgba(255,255,255,0.9);
 }
-.mkt-device-card {
-    position: relative;
-    border-radius: 1.1rem;
-    overflow: hidden;
-    background: var(--mkt-surface, #f8faf9);
-    border: 1px solid var(--mkt-line, #e2eae6);
-    transition: transform .35s ease, box-shadow .35s ease;
-}
-.mkt-device-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 50px rgba(8, 63, 55, .12);
-}
-.mkt-device-visual {
-    position: relative;
-    overflow: hidden;
-}
-.mkt-device-visual img {
-    width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-    object-fit: cover;
-    transition: transform .5s ease;
-}
-.mkt-device-card:hover .mkt-device-visual img {
-    transform: scale(1.03);
-}
-.mkt-device-overlay {
-    padding: 1.5rem 1.5rem 1.25rem;
-}
-.mkt-device-overlay h3 {
-    font-family: var(--mkt-display);
-    font-size: 1.15rem;
-    font-weight: 650;
-    color: var(--mkt-ink, #13201c);
-    margin: 0 0 .75rem;
-    line-height: 1.3;
-}
-.mkt-device-desc {
-    font-size: .92rem;
-    line-height: 1.55;
-    color: var(--mkt-muted, #5a6f68);
-    margin: 0 0 1rem;
-}
-.mkt-device-checklist {
-    list-style: none;
-    margin: 0 0 1rem;
-    padding: 0;
-    display: grid;
-    gap: .5rem;
-}
-.mkt-device-checklist li {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-    font-size: .9rem;
-    font-weight: 500;
-    color: var(--mkt-ink, #13201c);
-}
-.mkt-device-checklist li i {
-    color: var(--mkt-brand, #0c5c50);
-    font-size: 1rem;
-    flex-shrink: 0;
-}
-.mkt-device-checklist--small li {
-    font-size: .85rem;
-}
-.mkt-device-checklist--small li i {
-    color: var(--mkt-brand, #0c5c50);
-}
-.mkt-device-icon-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .65rem;
-    margin-bottom: 1rem;
-}
-.mkt-device-icon-item {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .6rem .75rem;
-    border-radius: .65rem;
-    background: color-mix(in srgb, var(--mkt-brand, #0c5c50) 8%, transparent);
-    font-size: .82rem;
-    font-weight: 600;
-    color: var(--mkt-brand-dark, #083f37);
-}
-.mkt-device-icon-item i {
-    font-size: 1rem;
-    color: var(--mkt-brand, #0c5c50);
-}
-.mkt-device-footer {
+
+.mkt-home-trust {
     display: flex;
     flex-wrap: wrap;
-    gap: .75rem;
-    padding-top: .85rem;
-    border-top: 1px solid var(--mkt-line, #e2eae6);
-}
-.mkt-device-footer span {
-    display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    font-size: .78rem;
-    font-weight: 600;
-    color: var(--mkt-brand, #0c5c50);
-}
-.mkt-device-footer span i {
-    font-size: .85rem;
-}
-.mkt-device-footnote {
-    font-size: .82rem;
-    color: var(--mkt-muted, #5a6f68);
-    margin: .75rem 0 0;
-    font-style: italic;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
 }
 
-/* —— Three gestes grid —— */
-.mkt-gestes-section {
-    background: color-mix(in srgb, var(--mkt-brand, #0c5c50) 6%, transparent);
+.mkt-trust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08);
+    color: rgba(244,250,247,0.9);
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
 }
-.mkt-gestes-grid {
+
+.mkt-trust-pill strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+.mkt-hero-panel {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.75rem;
-    margin-top: 2.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    max-width: 48rem;
+    margin: 2rem auto 0;
 }
-.mkt-geste-card {
-    text-align: center;
-    padding: 2rem 1.5rem;
+
+.mkt-panel-card {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.15rem 1rem;
     border-radius: 1rem;
-    background: var(--mkt-surface, rgba(255,255,255,.72));
-    border: 1px solid var(--mkt-line, #e2eae6);
-    transition: transform .3s ease, box-shadow .3s ease;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 18px 36px rgba(7,23,20,0.16);
+    backdrop-filter: blur(12px);
+    text-align: left;
 }
-.mkt-geste-card:hover {
+
+.mkt-panel-card--muted {
+    background: rgba(255,255,255,0.06);
+}
+
+.mkt-panel-card--success {
+    background: rgba(60, 180, 148, 0.14);
+}
+
+.mkt-panel-label {
+    color: rgba(244, 250, 247, 0.72);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.mkt-panel-card strong {
+    font-family: var(--mkt-display);
+    font-size: clamp(1.4rem, 2vw, 2rem);
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.mkt-panel-card small {
+    color: rgba(244,250,247,0.8);
+    font-size: 0.72rem;
+}
+
+.mkt-home-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 2.75rem;
+}
+
+.mkt-home-card {
+    position: relative;
+    padding: 1.75rem 1.4rem 1.5rem;
+    border: 1px solid var(--mkt-line);
+    border-radius: 1.2rem;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(243,247,245,0.8));
+    box-shadow: 0 14px 34px rgba(19,32,28,0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mkt-home-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 40px rgba(8, 63, 55, .08);
+    box-shadow: 0 20px 42px rgba(19,32,28,0.1);
 }
-.mkt-geste-icon {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 1rem;
-    border-radius: .85rem;
+
+.mkt-home-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.mkt-home-icon {
     display: grid;
     place-items: center;
-    background: linear-gradient(145deg, var(--mkt-brand-mid, #147a6a), var(--mkt-brand-dark, #083f37));
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, rgba(20,122,106,0.12), rgba(20,122,106,0.26));
+    color: var(--mkt-brand-dark);
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+.mkt-home-card h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.mkt-home-card p {
+    margin: 0;
+    color: var(--mkt-muted);
+    line-height: 1.6;
+}
+
+.mkt-home-showcase {
+    padding-top: 2rem;
+}
+
+.mkt-home-showcase-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+}
+
+.mkt-showcase-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.4rem;
+    border: 1px solid var(--mkt-line);
+    background: rgba(255,255,255,0.4);
+    box-shadow: 0 18px 42px rgba(8, 63, 55, 0.08);
+}
+
+.mkt-showcase-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    object-fit: cover;
+}
+
+.mkt-showcase-badge {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(8, 63, 55, 0.82);
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+}
+
+.mkt-check-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 1.5rem;
+    display: grid;
+    gap: 0.9rem;
+    color: var(--mkt-ink);
+    font-weight: 600;
+}
+
+.mkt-check-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--mkt-line);
+    border-radius: 0.9rem;
+    background: rgba(255,255,255,0.45);
+}
+
+.mkt-check-list i {
+    color: var(--mkt-brand-mid);
+    font-size: 1.1rem;
+}
+
+.mkt-home-dashboard {
+    position: relative;
+    padding: 1rem;
+    border-radius: 1.4rem;
+    background: linear-gradient(160deg, rgba(11,37,33,0.96), rgba(17,55,48,0.92));
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 24px 50px rgba(10,38,33,0.25);
+}
+
+.mkt-dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: rgba(244,250,247,0.8);
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.mkt-dashboard-dots {
+    display: inline-flex;
+    gap: 0.45rem;
+}
+
+.mkt-dashboard-dots span {
+    width: 0.7rem;
+    height: 0.7rem;
+    display: block;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+}
+
+.mkt-dashboard-dots span:first-child { background: #ff6b6b; }
+.mkt-dashboard-dots span:nth-child(2) { background: #ffd166; }
+.mkt-dashboard-dots span:nth-child(3) { background: #4cd964; }
+
+.mkt-dashboard-body {
+    display: grid;
+    gap: 1rem;
+    padding: 0.9rem;
+    border-radius: 1rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+.mkt-mini-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    color: rgba(244,250,247,0.78);
+    font-size: 0.75rem;
+}
+
+.mkt-mini-metric strong {
+    font-size: clamp(1.9rem, 2.6vw, 2.6rem);
+    font-family: var(--mkt-display);
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.mkt-mini-metric em {
+    color: #8ef0d2;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.mkt-mini-chart {
+    height: 120px;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.55rem;
+    padding: 0.5rem 0.2rem 0;
+}
+
+.mkt-mini-chart span {
+    flex: 1;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: linear-gradient(180deg, rgba(80, 244, 190, 0.95), rgba(20,122,106,0.6));
+    box-shadow: 0 8px 20px rgba(92,255,186,0.18);
+}
+
+.mkt-activity-list {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.mkt-activity-list div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.8rem;
+    background: rgba(255,255,255,0.04);
+    color: rgba(244,250,247,0.8);
+}
+
+.mkt-activity-list strong {
+    color: #fff;
+    font-size: 1rem;
+}
+
+.mkt-flow-section {
+    position: relative;
+}
+
+.mkt-flow-header {
+    margin-bottom: 2.25rem;
+    text-align: center;
+}
+
+.mkt-flow-header .mkt-kicker,
+.mkt-flow-header .mkt-h2 {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.mkt-home-step-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.mkt-step-card {
+    position: relative;
+    padding: 1.6rem 1.25rem 1.3rem;
+    border-radius: 1.2rem;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(19,32,28,0.08);
+    box-shadow: 0 10px 20px rgba(19,32,28,0.04);
+}
+
+.mkt-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(20,122,106,0.08);
+    color: var(--mkt-brand-dark);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.mkt-step-icon {
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    margin: 1rem 0 0.9rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(145deg, var(--mkt-brand), var(--mkt-brand-dark));
     color: #fff;
     font-size: 1.4rem;
 }
-.mkt-geste-card h3 {
-    font-family: var(--mkt-display);
-    font-size: 1.15rem;
-    font-weight: 650;
-    color: var(--mkt-ink, #13201c);
-    margin: 0 0 .5rem;
+
+.mkt-step-card h3 {
+    margin: 0 0 0.6rem;
+    font-size: 1.2rem;
 }
-.mkt-geste-card p {
-    font-size: .92rem;
-    line-height: 1.6;
-    color: var(--mkt-muted, #5a6f68);
+
+.mkt-step-card p {
     margin: 0;
+    color: var(--mkt-muted);
+    line-height: 1.65;
 }
 
-/* —— Interface section header —— */
-.mkt-interface-section {
-    padding-bottom: 1.5rem;
-}
-.mkt-interface-header {
-    text-align: center;
-    max-width: 640px;
-    margin: 0 auto;
-}
-
-/* —— Screenshot duo —— */
-.mkt-screenshot-duo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-    align-items: start;
-}
-.mkt-screenshot-card {
-    margin: 0 auto;
-    border-radius: 1rem;
-    overflow: hidden;
-    border: 1px solid var(--mkt-line, #e2eae6);
-    background: var(--mkt-surface, #f8faf9);
-    transition: transform .35s ease, box-shadow .35s ease;
-}
-.mkt-screenshot-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 50px rgba(8, 63, 55, .1);
-}
-.mkt-screenshot-card img {
-    width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-}
-.mkt-screenshot-card figcaption {
-    padding: .85rem 1rem;
-    font-size: .85rem;
-    font-weight: 600;
-    color: var(--mkt-ink, #13201c);
-    text-align: center;
-    border-top: 1px solid var(--mkt-line, #e2eae6);
-}
-
-/* ═══════════ Responsive ═══════════ */
-@media (max-width: 900px) {
-    .mkt-devices-grid,
-    .mkt-screenshot-duo {
+@media (max-width: 1024px) {
+    .mkt-home-overview-grid,
+    .mkt-home-step-grid,
+    .mkt-home-showcase-grid {
         grid-template-columns: 1fr;
-        gap: 1.25rem;
     }
-    .mkt-gestes-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
+
+    .mkt-showcase-media img {
+        min-height: 320px;
+    }
+
+    .mkt-hero-panel {
+        grid-template-columns: 1fr;
+        max-width: 20rem;
     }
 }
 
 @media (max-width: 640px) {
-    .mkt-gestes-grid {
-        grid-template-columns: 1fr;
-    }
-    .mkt-device-visual img,
-    .mkt-screenshot-card img {
-        height: auto;
-        max-height: 12rem;
-        object-fit: cover;
-        object-position: center top;
-    }
-}
-
-@media (max-width: 400px) {
-    .mkt-device-icon-grid {
-        grid-template-columns: 1fr;
-    }
-    .mkt-device-visual img,
-    .mkt-screenshot-card img {
-        max-height: 10rem;
-    }
-}
-
-/* Téléphone en mode paysage : hero compact */
-@media (max-height: 480px) and (orientation: landscape) {
-    .mkt-hero {
+    .mkt-home-hero {
         min-height: auto;
     }
-    .mkt-hero-inner {
-        padding: 5.5rem 0 2rem;
+
+    .mkt-home-hero .mkt-hero-inner {
+        padding-top: 6.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .mkt-hero-panel {
+        margin-top: 1.5rem;
+    }
+
+    .mkt-trust-pill {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .mkt-home-card,
+    .mkt-step-card,
+    .mkt-check-list li {
+        border-radius: 1rem;
+    }
+
+    .mkt-showcase-media img {
+        min-height: 250px;
+    }
+
+    .mkt-home-showcase-copy .mkt-h2,
+    .mkt-flow-header .mkt-h2 {
+        max-width: none;
     }
 }
 </style>

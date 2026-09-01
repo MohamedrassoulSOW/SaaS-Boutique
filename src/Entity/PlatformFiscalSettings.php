@@ -18,6 +18,10 @@ class PlatformFiscalSettings
     #[ORM\Column]
     private int $id = 1;
 
+    #[ORM\Column(length: 120)]
+    #[Assert\NotBlank]
+    private string $name = 'NdamStore';
+
     #[ORM\Column(length: 150)]
     #[Assert\NotBlank]
     private string $legalName = 'NdamStore SARL';
@@ -42,6 +46,9 @@ class PlatformFiscalSettings
 
     #[ORM\Column(length: 180, nullable: true)]
     private ?string $email = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $representative = null;
 
     #[ORM\Column(length: 30, nullable: true)]
     private ?string $phone = null;
@@ -69,6 +76,18 @@ class PlatformFiscalSettings
     public function getId(): int
     {
         return $this->id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+
+        return $this;
     }
 
     public function getLegalName(): string
@@ -163,6 +182,18 @@ class PlatformFiscalSettings
     public function setEmail(?string $email): static
     {
         $this->email = $email;
+
+        return $this;
+    }
+
+    public function getRepresentative(): ?string
+    {
+        return $this->representative;
+    }
+
+    public function setRepresentative(?string $representative): static
+    {
+        $this->representative = $representative;
 
         return $this;
     }

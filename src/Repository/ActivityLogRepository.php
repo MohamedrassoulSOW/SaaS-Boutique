@@ -4,7 +4,6 @@ namespace App\Repository;
 
 use App\Entity\ActivityLog;
 use App\Entity\Shop;
-use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -28,6 +27,31 @@ class ActivityLogRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+    }
+
+    /** @return list<ActivityLog> */
+    public function searchPlatform(?string $search = null, int $limit = 200): array
+    {
+        $qb = $this->createQueryBuilder('a')
+            ->leftJoin('a.user', 'u')
+            ->leftJoin('a.shop', 's')
+            ->orderBy('a.createdAt', 'DESC')
+            ->setMaxResults($limit);
+
+        if ($search !== null && trim($search) !== '') {
+            $term = '%' . addcslashes(trim($search), '%_') . '%';
+            $qb->andWhere(
+                'LOWER(a.action) LIKE LOWER(:search) '
+                . 'OR LOWER(a.description) LIKE LOWER(:search) '
+                . 'OR LOWER(u.email) LIKE LOWER(:search) '
+                . 'OR LOWER(u.firstName) LIKE LOWER(:search) '
+                . 'OR LOWER(u.lastName) LIKE LOWER(:search) '
+                . 'OR LOWER(s.name) LIKE LOWER(:search)'
+            )
+                ->setParameter('search', $term);
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     /**

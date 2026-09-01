@@ -2,11 +2,15 @@
 
 namespace App\Controller;
 
+use App\Entity\Merchant;
+use App\Entity\Subscription;
 use App\Entity\User;
+use App\Form\PublicMerchantRegistrationType;
 use App\Form\ResetPasswordRequestType;
 use App\Form\ResetPasswordType;
 use App\Repository\UserRepository;
 use App\Service\ActivityLogger;
+use App\Service\AppMailer;
 use App\Service\PasswordResetMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -39,6 +43,74 @@ class SecurityController extends AbstractController
         return $this->render('security/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),
+        ]);
+    }
+
+    #[Route('/register', name: 'app_register')]
+    public function register(
+        Request $request,
+        EntityManagerInterface $em,
+        UserRepository $users,
+        UserPasswordHasherInterface $passwordHasher,
+        AppMailer $mailer,
+    ): Response {
+        $form = $this->createForm(PublicMerchantRegistrationType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $data = $form->getData();
+            $email = strtolower(trim((string) ($data['email'] ?? '')));
+
+            if ($users->findOneBy(['email' => $email])) {
+                $this->addFlash('danger', 'Cet email est déjà utilisé.');
+            } else {
+                $user = new User();
+                $user->setEmail($email);
+                $user->setFirstName((string) ($data['firstName'] ?? ''));
+                $user->setLastName((string) ($data['lastName'] ?? ''));
+                $user->setPhone((string) ($data['phone'] ?? ''));
+                $user->setRoles([User::ROLE_MERCHANT]);
+                $user->setPassword($passwordHasher->hashPassword($user, (string) ($data['plainPassword'] ?? '')));
+
+                $merchant = new Merchant();
+                $merchant->setCompanyName((string) ($data['companyName'] ?? ''));
+                $merchant->setLegalForm((string) ($data['legalForm'] ?? ''));
+                $merchant->setTaxId((string) ($data['taxId'] ?? ''));
+                $merchant->setRegistrationNumber((string) ($data['registrationNumber'] ?? ''));
+                $merchant->setRepresentativeTitle((string) ($data['representativeTitle'] ?? ''));
+                $merchant->setAddress((string) ($data['address'] ?? ''));
+                $merchant->setCity((string) ($data['city'] ?? ''));
+                $merchant->setCountry((string) ($data['country'] ?? 'Sénégal'));
+                $merchant->setUser($user);
+                $user->setMerchant($merchant);
+
+                $plan = (string) ($data['plan'] ?? Subscription::PLAN_BASIC);
+                $subscription = new Subscription();
+                $subscription->setMerchant($merchant);
+                $subscription->setPlan($plan);
+                $subscription->setStatus(Subscription::STATUS_ACTIVE);
+                $subscription->setPrice(Subscription::catalogPrice($plan));
+                $merchant->setSubscription($subscription);
+
+                $inviteToken = $mailer->issueInviteToken($user);
+
+                $em->persist($user);
+                $em->persist($merchant);
+                $em->persist($subscription);
+                $em->flush();
+
+                $mailer->sendWelcomeMerchant($user, $inviteToken);
+
+                $this->addFlash('success', 'Compte créé avec succès. Vérifiez votre email pour finaliser l’activation.');
+
+                return $this->redirectToRoute('app_login');
+            }
+        }
+
+        return $this->render('security/register.html.twig', [
+            'app_name' => $this->getParameter('app.name') ?? 'NdamStore',
+            'app_tagline' => $this->getParameter('app.tagline') ?? 'La réussite de votre commerce.',
+            'form' => $form,
         ]);
     }
 
@@ -135,8 +207,9 @@ class SecurityController extends AbstractController
             $user->setUpdatedAt(new \DateTimeImmutable());
             $em->flush();
 
-            $this->getSession()->invalidate();
-            $this->getSession()->migrate(true);
+            $session = $request->getSession();
+            $session->invalidate();
+            $session->migrate(true);
 
             $activityLogger->log('user.reset_done', 'Mot de passe réinitialisé pour '.$user->getEmail(), $user);
             $this->addFlash('success', 'Mot de passe mis à jour. Vous pouvez vous connecter.');

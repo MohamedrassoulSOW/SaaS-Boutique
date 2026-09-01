@@ -24,13 +24,15 @@ class FiscalService
         }
 
         $settings = new PlatformFiscalSettings();
+        $settings->setName((string) ($this->platform['name'] ?? 'NdamStore'));
         $settings->setLegalName((string) ($this->platform['legal_name'] ?? 'NdamStore SARL'));
-        $settings->setTaxId($this->platform['tax_id'] ?? null);
-        $settings->setAddress($this->platform['address'] ?? null);
-        $settings->setCity($this->platform['city'] ?? null);
+        $settings->setTaxId($this->platform['tax_id'] ?? 'SN-NINEA-000000000');
+        $settings->setAddress($this->platform['address'] ?? 'Quartier Médine, Commune de Sangalkam, Département de Rufisque, Région de Dakar, Sénégal');
+        $settings->setCity($this->platform['city'] ?? 'Dakar');
         $settings->setCountry($this->platform['country'] ?? 'Sénégal');
-        $settings->setEmail($this->platform['email'] ?? null);
-        $settings->setPhone($this->platform['phone'] ?? null);
+        $settings->setEmail($this->platform['email'] ?? 'contact@sowcoder.com');
+        $settings->setRepresentative($this->platform['representative'] ?? 'Directeur Général');
+        $settings->setPhone($this->platform['phone'] ?? '+212 684 088765');
         $settings->setDefaultVatRate('18.00');
         $settings->setDefaultPricesIncludeTax(true);
         $settings->setTaxOnSubscriptions(true);

@@ -17,6 +17,10 @@ class PlatformFiscalSettingsType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            ->add('name', TextType::class, [
+                'label' => 'Nom de la plateforme',
+                'constraints' => [new Assert\NotBlank()],
+            ])
             ->add('legalName', TextType::class, [
                 'label' => 'Raison sociale',
                 'constraints' => [new Assert\NotBlank()],
@@ -47,6 +51,10 @@ class PlatformFiscalSettingsType extends AbstractType
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Email fiscal / contact',
+                'required' => false,
+            ])
+            ->add('representative', TextType::class, [
+                'label' => 'Représentant / responsable',
                 'required' => false,
             ])
             ->add('phone', TextType::class, [

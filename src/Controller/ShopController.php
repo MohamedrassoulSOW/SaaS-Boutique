@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Shop;
 use App\Form\ContractSignType;
+use App\Form\MerchantShopType;
 use App\Form\ShopType;
 use App\Security\Voter\ShopVoter;
 use App\Service\ActivityLogger;
@@ -31,6 +32,45 @@ class ShopController extends ShopAwareController
         return $this->render('shop/index.html.twig', [
             'shops' => $shopContext->getAccessibleShops($user),
             'current' => $shopContext->getCurrentShop($user),
+        ]);
+    }
+
+    #[Route('/new', name: 'app_shop_new')]
+    #[IsGranted('ROLE_MERCHANT')]
+    public function create(
+        Request $request,
+        EntityManagerInterface $em,
+        ActivityLogger $logger,
+    ): Response {
+        $user = $this->getShopUser();
+        $merchant = $user->getMerchant();
+        if (!$merchant) {
+            $this->addFlash('danger', 'Compte entrepreneur incomplet. Contactez le support.');
+
+            return $this->redirectToRoute('app_dashboard');
+        }
+
+        $shop = new Shop();
+        $shop->setMerchant($merchant);
+        $shop->setPhone($user->getPhone());
+        $shop->setEmail($user->getEmail());
+        $shop->setCurrency('XOF');
+
+        $form = $this->createForm(MerchantShopType::class, $shop);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($shop);
+            $user->setPreferredShop($shop);
+            $em->flush();
+            $logger->log('shop.create', 'Création boutique '.$shop->getName(), $user, $shop);
+            $this->addFlash('success', 'Boutique « '.$shop->getName().' » créée. Elle est maintenant active.');
+
+            return $this->redirectToRoute('app_dashboard');
+        }
+
+        return $this->render('shop/create.html.twig', [
+            'form' => $form,
         ]);
     }
 

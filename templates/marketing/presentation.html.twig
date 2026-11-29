@@ -485,8 +485,9 @@
                 {% if app.user %}
                     <a href="{{ path(app.user.isAdmin ? 'admin_dashboard' : 'app_dashboard') }}" class="mkt-btn mkt-btn-brand">Accéder à mon espace</a>
                 {% else %}
-                    <a href="{{ path('app_login') }}" class="mkt-btn mkt-btn-brand">Se connecter</a>
-                    <a href="{{ path('app_contact') }}" class="mkt-btn mkt-btn-ghost">Nous contacter</a>
+                    <a href="{{ path('app_register') }}" class="mkt-btn mkt-btn-primary">Créer un compte</a>
+                    <a href="{{ path('app_login') }}" class="mkt-btn mkt-btn-line">Se connecter</a>
+                    <a href="{{ path('app_contact') }}" class="mkt-btn mkt-btn-line">Nous contacter</a>
                 {% endif %}
             </div>
         </div>

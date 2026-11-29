@@ -5,8 +5,12 @@
 <p style="margin:0 0 12px;font-size:16px;">Bonjour {{ user.firstName }},</p>
 <p style="margin:0 0 16px;line-height:1.5;color:#5f726c;">
     Votre accès <strong>{{ appName }}</strong> a été créé
-    {% if shopName is defined and shopName %} pour l’entreprise <strong>{{ shopName }}</strong>{% endif %}.
-    Pour des raisons de sécurité, choisissez votre mot de passe via le lien ci-dessous (valable 2 heures).
+    {% if shopName is defined and shopName %} pour la boutique <strong>{{ shopName }}</strong>{% endif %}.
+    {% if inviteUrl is defined and inviteUrl %}
+        Pour des raisons de sécurité, choisissez votre mot de passe via le lien ci-dessous (valable 2 heures).
+    {% else %}
+        Connectez-vous avec l’email et le mot de passe choisis lors de l’inscription.
+    {% endif %}
 </p>
 <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;margin:0 0 20px;background:#f4faf7;border-radius:12px;border:1px solid rgba(19,32,28,.08);">
     <tr>
@@ -15,6 +19,7 @@
         </td>
     </tr>
 </table>
+{% if inviteUrl is defined and inviteUrl %}
 <p style="margin:0 0 24px;text-align:center;">
     <a href="{{ inviteUrl }}"
        style="display:inline-block;background:#0c5c50;color:#fff;text-decoration:none;padding:14px 22px;border-radius:10px;font-weight:600;">
@@ -25,4 +30,12 @@
     Après activation, connectez-vous ici :
     <a href="{{ loginUrl }}" style="color:#0c5c50;">{{ loginUrl }}</a>
 </p>
+{% else %}
+<p style="margin:0;text-align:center;">
+    <a href="{{ loginUrl }}"
+       style="display:inline-block;background:#0c5c50;color:#fff;text-decoration:none;padding:14px 22px;border-radius:10px;font-weight:600;">
+        Se connecter
+    </a>
+</p>
+{% endif %}
 {% endblock %}

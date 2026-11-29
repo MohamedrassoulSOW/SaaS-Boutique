@@ -30,9 +30,9 @@ class FiscalService
         $settings->setAddress($this->platform['address'] ?? 'Quartier Médine, Commune de Sangalkam, Département de Rufisque, Région de Dakar, Sénégal');
         $settings->setCity($this->platform['city'] ?? 'Dakar');
         $settings->setCountry($this->platform['country'] ?? 'Sénégal');
-        $settings->setEmail($this->platform['email'] ?? 'contact@sowcoder.com');
+        $settings->setEmail($this->platform['email'] ?? 'mahousow98@gmail.com');
         $settings->setRepresentative($this->platform['representative'] ?? 'Directeur Général');
-        $settings->setPhone($this->platform['phone'] ?? '+212 684 088765');
+        $settings->setPhone($this->platform['phone'] ?? '+221 77 790 14 60');
         $settings->setDefaultVatRate('18.00');
         $settings->setDefaultPricesIncludeTax(true);
         $settings->setTaxOnSubscriptions(true);

@@ -16,11 +16,11 @@
                 <img src="{{ asset(app_logo) }}" alt="{{ app_name }}" class="brand-logo brand-logo-auth">
             </div>
             <p class="auth-quote">{{ app_tagline }}</p>
-            <p class="small opacity-75 mb-4">Déployez votre gestion commerciale en quelques jours, sans friction.</p>
+            <p class="small opacity-75 mb-4">Deux étapes : votre compte, puis votre première boutique.</p>
             <div class="auth-register-benefits">
-                <div><i class="bi bi-check-circle-fill"></i> Prix, stock et ventes centralisés</div>
-                <div><i class="bi bi-check-circle-fill"></i> Équipe, rôles et permissions clairs</div>
-                <div><i class="bi bi-check-circle-fill"></i> Factures, suivi et reporting en temps réel</div>
+                <div><i class="bi bi-person-check"></i> 1. Compte entrepreneur</div>
+                <div><i class="bi bi-shop"></i> 2. Boutique prête à l’emploi</div>
+                <div><i class="bi bi-cart-check"></i> Ventes, stock et factures ensuite</div>
             </div>
         </div>
         <div class="small opacity-75">Entrepreneurs · commerce · gestion</div>
@@ -28,34 +28,44 @@
 
     <section class="auth-panel">
         <div class="auth-card auth-register-card">
-            <div class="brand-line text-center">Créer un compte</div>
-            <p class="text-muted mb-4 text-center">Demandez un accès pour activer votre espace {{ app_name }}.</p>
+            <div class="brand-line text-center">Inscription</div>
+            <p class="text-muted mb-3 text-center">Le compte et la première boutique sont créés ensemble.</p>
             <p class="text-center mb-4"><a href="{{ path('app_home') }}">← Retour au site</a></p>
 
-            <div class="auth-register-banner">
-                Créez votre compte entrepreneur et configurez votre espace de gestion en quelques minutes.
-            </div>
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'class': 'auth-register-form'}}) }}
+                <section class="auth-register-step">
+                    <h2>1. Votre compte</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">{{ form_row(form.firstName) }}</div>
+                        <div class="col-md-6">{{ form_row(form.lastName) }}</div>
+                        <div class="col-md-6">{{ form_row(form.email) }}</div>
+                        <div class="col-md-6">{{ form_row(form.phone) }}</div>
+                        <div class="col-md-6">{{ form_row(form.plainPassword.first) }}</div>
+                        <div class="col-md-6">{{ form_row(form.plainPassword.second) }}</div>
+                    </div>
+                </section>
 
-            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
-                <div class="row g-3 mt-2">
-                    <div class="col-md-6">{{ form_row(form.firstName) }}</div>
-                    <div class="col-md-6">{{ form_row(form.lastName) }}</div>
-                    <div class="col-12">{{ form_row(form.companyName) }}</div>
-                    <div class="col-md-6">{{ form_row(form.email) }}</div>
-                    <div class="col-md-6">{{ form_row(form.phone) }}</div>
-                    <div class="col-md-6">{{ form_row(form.legalForm) }}</div>
-                    <div class="col-md-6">{{ form_row(form.plan) }}</div>
-                    <div class="col-md-6">{{ form_row(form.city) }}</div>
-                    <div class="col-md-6">{{ form_row(form.country) }}</div>
-                    <div class="col-12">{{ form_row(form.address) }}</div>
-                    <div class="col-md-6">{{ form_row(form.taxId) }}</div>
-                    <div class="col-md-6">{{ form_row(form.registrationNumber) }}</div>
-                    <div class="col-12">{{ form_row(form.representativeTitle) }}</div>
-                    <div class="col-md-6">{{ form_row(form.plainPassword.first) }}</div>
-                    <div class="col-md-6">{{ form_row(form.plainPassword.second) }}</div>
-                </div>
+                <section class="auth-register-step">
+                    <h2>2. Votre boutique</h2>
+                    <div class="row g-3">
+                        <div class="col-12">{{ form_row(form.companyName) }}</div>
+                        <div class="col-md-6">{{ form_row(form.city) }}</div>
+                        <div class="col-md-6">{{ form_row(form.country) }}</div>
+                        <div class="col-12">{{ form_row(form.address) }}</div>
+                        <div class="col-12">{{ form_row(form.plan) }}</div>
+                    </div>
+                    <details class="auth-register-more">
+                        <summary>Informations légales (facultatif)</summary>
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">{{ form_row(form.legalForm) }}</div>
+                            <div class="col-md-6">{{ form_row(form.representativeTitle) }}</div>
+                            <div class="col-md-6">{{ form_row(form.taxId) }}</div>
+                            <div class="col-md-6">{{ form_row(form.registrationNumber) }}</div>
+                        </div>
+                    </details>
+                </section>
 
-                <button type="submit" class="btn btn-brand w-100 py-2 mt-4">Créer mon compte</button>
+                <button type="submit" class="btn btn-brand w-100 py-2 mt-4">Créer mon compte et ma boutique</button>
             {{ form_end(form) }}
 
             <div class="text-center mt-3">
@@ -67,7 +77,7 @@
 {% endblock %}
 
 {% block stylesheets %}
-<style>
+<style nonce="{{ csp_nonce }}">
     .auth-register-shell {
         background: linear-gradient(120deg, rgba(12, 92, 80, 0.05), rgba(20, 122, 106, 0.02));
     }
@@ -103,19 +113,39 @@
         font-size: 1rem;
     }
 
-    .auth-register-card {
-        background: rgba(255, 255, 255, 0.9);
-        backdrop-filter: blur(10px);
+    .auth-register-shell .auth-panel {
+        align-items: flex-start;
+        overflow: auto;
     }
 
-    .auth-register-banner {
-        padding: 0.9rem 1rem;
-        border-radius: 0.9rem;
+    .auth-register-card {
+        width: min(680px, 100%);
+        margin-block: 1.5rem;
+    }
+
+    .auth-register-step {
+        margin-top: 1.25rem;
+        padding-top: 0.25rem;
+    }
+
+    .auth-register-step h2 {
+        margin: 0 0 0.85rem;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .auth-register-more {
+        margin-top: 1rem;
+        padding: 0.85rem 1rem;
+        border-radius: 0.85rem;
         border: 1px solid rgba(12, 92, 80, 0.12);
-        background: linear-gradient(180deg, rgba(20, 122, 106, 0.05), rgba(20, 122, 106, 0.02));
-        color: var(--ink, #13201c);
-        font-size: 0.9rem;
-        line-height: 1.5;
+        background: rgba(20, 122, 106, 0.04);
+    }
+
+    .auth-register-more summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.92rem;
     }
 
     @media (max-width: 768px) {

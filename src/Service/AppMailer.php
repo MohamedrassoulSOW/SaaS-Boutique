@@ -86,21 +86,28 @@ class AppMailer
         return $plainToken;
     }
 
-    public function sendWelcomeMerchant(User $user, string $plainInviteToken): void
+    public function sendWelcomeMerchant(User $user, ?string $plainInviteToken = null, ?string $shopName = null): void
     {
+        $context = [
+            'user' => $user,
+            'roleLabel' => 'entrepreneur',
+            'loginUrl' => $this->loginUrl(),
+            'appName' => $this->appName,
+            'platform' => $this->platform,
+        ];
+        if ($plainInviteToken) {
+            $context['inviteUrl'] = $this->inviteUrl($plainInviteToken);
+        }
+        if ($shopName) {
+            $context['shopName'] = $shopName;
+        }
+
         $this->sendToUser(
             $user,
             sprintf('Bienvenue sur %s — votre compte entrepreneur', $this->appName),
             'emails/welcome_account.html.twig',
             null,
-            [
-                'user' => $user,
-                'inviteUrl' => $this->inviteUrl($plainInviteToken),
-                'roleLabel' => 'entrepreneur',
-                'loginUrl' => $this->loginUrl(),
-                'appName' => $this->appName,
-                'platform' => $this->platform,
-            ]
+            $context
         );
     }
 

@@ -44,7 +44,7 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/marketing.css') }}?v=14" rel="stylesheet">
+    <link href="{{ asset('css/marketing.css') }}?v=17" rel="stylesheet">
     {% block stylesheets %}{% endblock %}
 </head>
 <body class="mkt-body{% block body_class %}{% endblock %}">
@@ -66,6 +66,9 @@
         <a class="{{ route == 'app_about' ? 'is-active' }}" href="{{ path('app_about') }}">À propos</a>
         <a class="{{ route == 'app_guide' ? 'is-active' }}" href="{{ path('app_guide') }}">Guide</a>
         <a class="{{ route == 'app_contact' ? 'is-active' }}" href="{{ path('app_contact') }}">Contact</a>
+        {% if not app.user %}
+            <a class="{{ route == 'app_register' ? 'is-active' }}" href="{{ path('app_register') }}">Créer un compte</a>
+        {% endif %}
         {% if app.user %}
             <a class="mkt-nav-cta mkt-nav-cta-menu" href="{{ path(app.user.isAdmin ? 'admin_dashboard' : 'app_dashboard') }}">Mon espace</a>
         {% else %}
@@ -108,19 +111,16 @@
         </div>
         <div>
             <div class="mkt-footer-label">Navigation</div>
-            <div class="mkt-footer-nav-columns">
-                <div>
-                    <a href="{{ path('app_home') }}">Accueil</a>
-                    <a href="{{ path('app_about') }}">À propos</a>
-                    <a href="{{ path('app_guide') }}">Guide d'utilisation</a>
-                    <a href="{{ path('app_contact') }}">Contact</a>
-                </div>
-                <div>
-                    <a href="{{ path('app_legal_terms') }}">CGU</a>
-                    <a href="{{ path('app_legal_privacy') }}">Confidentialité</a>
-                    <a href="{{ path('app_legal_mentions') }}">Mentions légales</a>
-                </div>
-            </div>
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <a href="{{ path('app_about') }}">À propos</a>
+            <a href="{{ path('app_guide') }}">Guide d'utilisation</a>
+            <a href="{{ path('app_contact') }}">Contact</a>
+            {% if not app.user %}
+                <a href="{{ path('app_register') }}">Créer un compte</a>
+            {% endif %}
+            <a href="{{ path('app_legal_terms') }}">CGU</a>
+            <a href="{{ path('app_legal_privacy') }}">Confidentialité</a>
+            <a href="{{ path('app_legal_mentions') }}">Mentions légales</a>
         </div>
         <div>
             <div class="mkt-footer-label">Contact</div>
@@ -130,6 +130,16 @@
             <a href="tel:{{ platform.phone_alt|replace({' ': '', '-': ''}) }}">{{ platform.phone_alt }}</a>
             {% endif %}
             <p>{{ platform.city }}, {{ platform.country }}</p>
+        </div>
+        <div>
+            <div class="mkt-footer-label">Présentation</div>
+            <p class="mkt-footer-pres-text">Découvrez {{ app_name }} en détail : vision, fonctionnalités et avenir.</p>
+            <a href="{{ path('app_presentation') }}" class="mkt-footer-pres-btn" rel="noopener">
+                <i class="bi bi-file-earmark-pdf"></i> Présentation PDF
+            </a>
+            <a href="{{ path('app_presentation_pptx') }}" class="mkt-footer-pres-btn mkt-footer-pres-btn--pptx">
+                <i class="bi bi-file-earmark-ppt"></i> Présentation PowerPoint
+            </a>
         </div>
     </div>
     <div class="mkt-wrap mkt-footer-copy">

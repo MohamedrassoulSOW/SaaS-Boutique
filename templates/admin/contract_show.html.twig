@@ -25,71 +25,91 @@
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-7">
-        <div class="panel p-0 overflow-hidden" style="min-height:70vh">
-            <iframe title="Aperçu contrat" src="{{ path('admin_contract_pdf', {id: contract.id}) }}" style="width:100%;height:75vh;border:0"></iframe>
-        </div>
-    </div>
-    <div class="col-lg-5">
-        <div class="panel p-4 mb-3">
-            <h2 class="h5 page-title mb-3">Actions discussion</h2>
-            {% if not contract.sharedWithMerchant %}
-            <form method="post" action="{{ path('admin_contract_share', {id: contract.id}) }}" class="mb-2">
-                <input type="hidden" name="_token" value="{{ csrf_token('share_contract' ~ contract.id) }}">
-                <button class="btn btn-brand w-100"><i class="bi bi-eye-fill me-1"></i>Rendre visible à l'entrepreneur</button>
-            </form>
+<div class="contract-toolbar panel p-3 mb-3">
+    <div class="contract-signs">
+        <span>
+            Plateforme :
+            {% if contract.platformSignedAt %}
+                <span class="badge-ok">Signé</span>
             {% else %}
-            <p class="small text-muted mb-2"><i class="bi bi-eye-fill me-1"></i>Déjà visible sur le dashboard de l'entrepreneur.</p>
+                <span class="badge-stock">En attente</span>
             {% endif %}
-            {% if contract.draft or contract.status == 'pending_signature' %}
-            {% if not contract.fullySigned %}
-            <form method="post" action="{{ path('admin_contract_send_signature', {id: contract.id}) }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('send_contract' ~ contract.id) }}">
-                <button class="btn btn-outline-brand w-100">Envoyer pour signature</button>
-            </form>
+        </span>
+        <span>
+            Commerçant :
+            {% if contract.merchantSignedAt %}
+                <span class="badge-ok">Signé</span>
+            {% else %}
+                <span class="badge-stock">En attente du commerçant</span>
             {% endif %}
-            {% endif %}
-        </div>
-
-        <div class="panel p-4 mb-3">
-            <h2 class="h5 page-title mb-3">État des signatures</h2>
-            <ul class="list-unstyled mb-0">
-                <li class="mb-2">
-                    Plateforme :
-                    {% if contract.platformSignedAt %}
-                        <span class="badge-ok">Signé</span>
-                        <div class="small text-muted">{{ contract.platformSignedBy }} — {{ contract.platformSignedAt|date('d/m/Y H:i') }}</div>
-                    {% else %}
-                        <span class="badge-stock">En attente</span>
-                    {% endif %}
-                </li>
-                <li>
-                    Entrepreneur :
-                    {% if contract.merchantSignedAt %}
-                        <span class="badge-ok">Signé</span>
-                        <div class="small text-muted">{{ contract.merchantSignedBy }} ({{ contract.merchantSignedTitle }}) — {{ contract.merchantSignedAt|date('d/m/Y H:i') }}</div>
-                    {% else %}
-                        <span class="badge-stock">En attente</span>
-                    {% endif %}
-                </li>
-            </ul>
-        </div>
-
-        {% if form %}
-        <div class="panel p-4">
-            <h2 class="h5 page-title mb-3">Signer le contrat</h2>
-            <p class="small text-muted">Après lecture / impression, enregistrez la signature électronique.</p>
-            {{ form_start(form) }}
-                {{ form_widget(form) }}
-                <button class="btn btn-brand mt-2">Enregistrer la signature</button>
-            {{ form_end(form) }}
-        </div>
-        {% elseif contract.fullySigned %}
-        <div class="alert alert-success mb-0">Contrat entièrement signé — document formel archivé en base.</div>
-        {% elseif contract.draft %}
-        <div class="alert alert-info mb-0">Brouillon de discussion — envoyez pour signature quand l'accord est trouvé.</div>
+        </span>
+        {% if contract.sharedWithMerchant %}
+            <span class="small text-muted"><i class="bi bi-eye-fill me-1"></i>Visible pour le commerçant</span>
+        {% endif %}
+    </div>
+    <div class="contract-toolbar-actions">
+        {% if not contract.sharedWithMerchant %}
+        <form method="post" action="{{ path('admin_contract_share', {id: contract.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('share_contract' ~ contract.id) }}">
+            <button class="btn btn-brand btn-sm"><i class="bi bi-eye-fill me-1"></i>Rendre visible</button>
+        </form>
+        {% endif %}
+        {% if (contract.draft or contract.status == 'pending_signature') and not contract.fullySigned %}
+        <form method="post" action="{{ path('admin_contract_send_signature', {id: contract.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('send_contract' ~ contract.id) }}">
+            <button class="btn btn-outline-brand btn-sm">Envoyer pour signature</button>
+        </form>
         {% endif %}
     </div>
 </div>
+
+{% if form %}
+<details class="panel p-3 mb-3">
+    <summary class="fw-semibold">Signature de la plateforme</summary>
+    <p class="small text-muted mt-2 mb-2">Cette signature engage NdamStore. Elle ne remplace pas celle du commerçant.</p>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-brand mt-2">Enregistrer la signature</button>
+    {{ form_end(form) }}
+</details>
+{% elseif contract.fullySigned %}
+<div class="alert alert-success">Contrat entièrement signé — document formel archivé en base.</div>
+{% elseif contract.draft %}
+<div class="alert alert-info">Brouillon de discussion — envoyez pour signature quand l'accord est trouvé.</div>
+{% endif %}
+
+<div class="contract-stage panel p-0 overflow-hidden">
+    <iframe title="Aperçu contrat" src="{{ path('admin_contract_pdf', {id: contract.id}) }}#navpanes=0&zoom=page-width&view=FitH"></iframe>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+<style nonce="{{ csp_nonce }}">
+.contract-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+}
+.contract-signs,
+.contract-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+.contract-stage {
+    width: 100%;
+    height: calc(100dvh - 13.5rem);
+    min-height: 70vh;
+}
+.contract-stage iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+}
+</style>
 {% endblock %}

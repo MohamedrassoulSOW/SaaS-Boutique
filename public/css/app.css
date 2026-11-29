@@ -2049,14 +2049,52 @@ html[data-theme="dark"] .stat-card:hover {
 
 
 /* Visibilit? contrat ? ic?nes ?il */
+.contract-form {
+    width: min(100%, 960px);
+    max-width: 100%;
+}
+
+.contract-form .row > [class*="col-"] {
+    min-width: 0;
+}
+
+.visibility-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 100%;
+}
+
 .visibility-choice .visibility-option {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
     cursor: pointer;
     margin: 0;
 }
 
+.visibility-option .form-check {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
 .visibility-option-input {
     position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
     opacity: 0;
     pointer-events: none;
 }

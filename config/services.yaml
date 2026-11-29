@@ -1,20 +1,29 @@
 parameters:
-    app.name: "NdamStore"
-    app.tagline: "La réussite de votre commerce."
-    app.mail_from: "%env(MAIL_FROM)%"
-    # Défaut si absente du .env serveur (évite HTTP 500)
-    env(PLATFORM_PHONE_ALT): "+221 77 790 14 60"
+    app.name: 'NdamStore'
+    app.tagline: 'La réussite de votre commerce.'
+    app.mail_from: '%env(MAIL_FROM)%'
+    # Défauts si absents du .env serveur (évite HTTP 500)
+    env(PLATFORM_NAME): 'NdamStore'
+    env(PLATFORM_LEGAL_NAME): 'NdamStore SARL'
+    env(PLATFORM_ADDRESS): 'Quartier Médine, Commune de Sangalkam, Département de Rufisque, Région de Dakar, Sénégal'
+    env(PLATFORM_CITY): 'Dakar'
+    env(PLATFORM_COUNTRY): 'Sénégal'
+    env(PLATFORM_TAX_ID): 'SN-NINEA-000000000'
+    env(PLATFORM_EMAIL): 'mahousow98@gmail.com'
+    env(PLATFORM_PHONE): '+221 77 790 14 60'
+    env(PLATFORM_PHONE_ALT): '+212 684 088765'
+    env(PLATFORM_REPRESENTATIVE): 'Directeur Général'
     app.platform:
-        name: "NdamStore"
-        legal_name: "NdamStore SARL"
-        address: "Quartier Médine, Commune de Sangalkam, Département de Rufisque, Région de Dakar, Sénégal"
-        city: "Dakar"
-        country: "Sénégal"
-        tax_id: "SN-NINEA-000000000"
-        email: "contact@sowcoder.com"
-        phone: "+212 684 088765"
-        phone_alt: ""
-        representative: "Directeur Général"
+        name: '%env(PLATFORM_NAME)%'
+        legal_name: '%env(PLATFORM_LEGAL_NAME)%'
+        address: '%env(PLATFORM_ADDRESS)%'
+        city: '%env(PLATFORM_CITY)%'
+        country: '%env(PLATFORM_COUNTRY)%'
+        tax_id: '%env(PLATFORM_TAX_ID)%'
+        email: '%env(PLATFORM_EMAIL)%'
+        phone: '%env(PLATFORM_PHONE)%'
+        phone_alt: '%env(PLATFORM_PHONE_ALT)%'
+        representative: '%env(PLATFORM_REPRESENTATIVE)%'
 
 services:
     _defaults:
@@ -22,41 +31,35 @@ services:
         autoconfigure: true
 
     App\:
-        resource: "../src/"
+        resource: '../src/'
         exclude:
-            - "../src/Entity/"
-            - "../src/Kernel.php"
+            - '../src/Entity/'
+            - '../src/Kernel.php'
 
     App\Service\AppMailer:
         class: App\Service\AppMailer
         arguments:
-            $mailFrom: "%app.mail_from%"
-            $appName: "%app.name%"
-            $platform: "%app.platform%"
+            $mailFrom: '%app.mail_from%'
+            $appName: '%app.name%'
+            $platform: '%app.platform%'
 
     App\Service\ContractService:
         class: App\Service\ContractService
         arguments:
-            $platform: "%app.platform%"
+            $platform: '%app.platform%'
 
     App\Service\FiscalService:
         class: App\Service\FiscalService
         arguments:
-            $platform: "%app.platform%"
+            $platform: '%app.platform%'
 
     App\Controller\MarketingController:
         class: App\Controller\MarketingController
         arguments:
-            $platform: "%app.platform%"
+            $platform: '%app.platform%'
 
     # Sessions PHP stockées en base (table `sessions`)
     Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
         arguments:
-            - "%env(DATABASE_URL)%"
-            - {
-                  db_table: sessions,
-                  db_id_col: sess_id,
-                  db_data_col: sess_data,
-                  db_lifetime_col: sess_lifetime,
-                  db_time_col: sess_time,
-              }
+            - '%env(DATABASE_URL)%'
+            - { db_table: sessions, db_id_col: sess_id, db_data_col: sess_data, db_lifetime_col: sess_lifetime, db_time_col: sess_time }

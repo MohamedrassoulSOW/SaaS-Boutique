@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Merchant;
+use App\Entity\Shop;
 use App\Entity\Subscription;
 use App\Entity\User;
 use App\Form\PublicMerchantRegistrationType;
@@ -84,6 +85,22 @@ class SecurityController extends AbstractController
                 $merchant->setUser($user);
                 $user->setMerchant($merchant);
 
+                $addressParts = array_values(array_filter([
+                    trim((string) ($data['address'] ?? '')),
+                    trim((string) ($data['city'] ?? '')),
+                    trim((string) ($data['country'] ?? '')),
+                ], static fn (string $part): bool => $part !== ''));
+
+                $shop = new Shop();
+                $shop->setMerchant($merchant);
+                $shop->setName((string) ($data['companyName'] ?? ''));
+                $shop->setAddress($addressParts === [] ? null : implode(', ', $addressParts));
+                $phone = trim((string) ($data['phone'] ?? ''));
+                $shop->setPhone($phone !== '' ? $phone : null);
+                $shop->setEmail($email);
+                $shop->setCurrency('XOF');
+                $user->setPreferredShop($shop);
+
                 $plan = (string) ($data['plan'] ?? Subscription::PLAN_BASIC);
                 $subscription = new Subscription();
                 $subscription->setMerchant($merchant);
@@ -92,16 +109,15 @@ class SecurityController extends AbstractController
                 $subscription->setPrice(Subscription::catalogPrice($plan));
                 $merchant->setSubscription($subscription);
 
-                $inviteToken = $mailer->issueInviteToken($user);
-
                 $em->persist($user);
                 $em->persist($merchant);
                 $em->persist($subscription);
+                $em->persist($shop);
                 $em->flush();
 
-                $mailer->sendWelcomeMerchant($user, $inviteToken);
+                $mailer->sendWelcomeMerchant($user, null, $shop->getName());
 
-                $this->addFlash('success', 'Compte créé avec succès. Vérifiez votre email pour finaliser l’activation.');
+                $this->addFlash('success', 'Compte et boutique créés. Connectez-vous avec le mot de passe choisi.');
 
                 return $this->redirectToRoute('app_login');
             }

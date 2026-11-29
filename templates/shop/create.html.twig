@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Créer une boutique{% endblock %}
+{% block body %}
+<div class="shop-create">
+    <div class="mb-4">
+        <p class="text-muted small mb-1">Organisation</p>
+        <h1 class="page-title h2 mb-1">Créer une boutique</h1>
+        <p class="text-muted mb-0">Donnez un nom et une adresse. Vous pourrez ajouter le logo, la TVA et l’équipe ensuite.</p>
+    </div>
+
+    <div class="panel shop-create-card">
+        {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-12">{{ form_row(form.name) }}</div>
+                <div class="col-12">{{ form_row(form.address) }}</div>
+                <div class="col-md-6">{{ form_row(form.phone) }}</div>
+                <div class="col-md-6">{{ form_row(form.email) }}</div>
+                <div class="col-md-6">{{ form_row(form.currency) }}</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button class="btn btn-brand">Créer la boutique</button>
+                <a class="btn btn-outline-brand" href="{{ path('app_shop_index') }}">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+<style nonce="{{ csp_nonce }}">
+.shop-create-card {
+    max-width: 720px;
+    padding: 1.5rem;
+}
+</style>
+{% endblock %}

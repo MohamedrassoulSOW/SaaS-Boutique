@@ -34,8 +34,7 @@ class SecurityHeadersSubscriber implements EventSubscriberInterface
 
         if (!$headers->has('Content-Security-Policy')) {
             $nonce = $event->getRequest()->attributes->get('csp_nonce', '');
-            $nonceDirective = $nonce ? " 'nonce-{$nonce}'" : '';
-            $nonceDirective = $nonce ? " 'nonce-{$nonce}'" : '';
+            $nonceDirective = $nonce ? " 'nonce-{$nonce}'" : " 'unsafe-inline'";
             $headers->set('Content-Security-Policy', implode('; ', [
                 "default-src 'self'",
                 "base-uri 'self'",
@@ -43,7 +42,9 @@ class SecurityHeadersSubscriber implements EventSubscriberInterface
                 "frame-ancestors 'self'",
                 "object-src 'none'",
                 "script-src 'self'{$nonceDirective} https://cdn.jsdelivr.net",
-                "style-src 'self' 'unsafe-inline'{$nonceDirective} https://cdn.jsdelivr.net https://fonts.googleapis.com",
+                "style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+                "style-src-elem 'self'{$nonceDirective} https://cdn.jsdelivr.net https://fonts.googleapis.com",
+                "style-src-attr 'unsafe-inline'",
                 "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com",
                 "img-src 'self' data: blob:",
                 "connect-src 'self'",

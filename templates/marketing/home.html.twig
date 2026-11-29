@@ -22,8 +22,12 @@
         <h1 class="mkt-hero-title reveal-up delay-2">La croissance de votre entreprise,<br><span>dans un seul tableau de bord.</span></h1>
         <p class="mkt-hero-lead reveal-up delay-3">Centralisez vos ventes, votre stock, vos équipes et vos finances pour accélérer votre activité sans friction.</p>
         <div class="mkt-hero-actions reveal-up delay-4">
-            <a class="mkt-btn mkt-btn-primary" href="{{ path('app_contact') }}">Parler à un conseiller</a>
-            <a class="mkt-btn mkt-btn-ghost" href="{{ path('app_login') }}">Se connecter</a>
+            {% if app.user %}
+                <a class="mkt-btn mkt-btn-primary" href="{{ path(app.user.isAdmin ? 'admin_dashboard' : 'app_dashboard') }}">Mon espace</a>
+            {% else %}
+                <a class="mkt-btn mkt-btn-primary" href="{{ path('app_register') }}">Créer un compte</a>
+                <a class="mkt-btn mkt-btn-ghost" href="{{ path('app_login') }}">Se connecter</a>
+            {% endif %}
         </div>
 
         <div class="mkt-home-trust reveal-up delay-5">
@@ -193,7 +197,17 @@
         <div class="mkt-interface-header reveal-up">
             <p class="mkt-kicker">Captures d'écran</p>
             <h2 class="mkt-h2">Une interface claire, moderne et efficace.</h2>
-            <p class="mkt-lead">Tout est centralisé pour que vous puissiez suivre, décider et agir rapidement sans perdre de temps.</p>
+            <p class="mkt-lead">Ventes, stock, produits et rapports restent visibles au même endroit.</p>
+        </div>
+        <div class="mkt-shot-grid reveal-up">
+            <figure class="mkt-shot-card">
+                <img src="{{ asset('images/ndamstore-1.jpg') }}?v=2" alt="Tableau de bord {{ app_name }}" width="1200" height="800" loading="lazy">
+                <figcaption>Vue d'ensemble</figcaption>
+            </figure>
+            <figure class="mkt-shot-card">
+                <img src="{{ asset('images/ndamstore-2.jpg') }}?v=2" alt="Caisse {{ app_name }}" width="1200" height="800" loading="lazy">
+                <figcaption>Point de vente</figcaption>
+            </figure>
         </div>
     </div>
 </section>
@@ -201,17 +215,40 @@
 <section class="mkt-section mkt-cta-band">
     <div class="mkt-wrap reveal-up">
         <h2 class="mkt-h2">Prêt à équiper vos entreprises ?</h2>
-        <p class="mkt-lead">Écrivez-nous : on active votre espace entrepreneur et on vous accompagne dans votre croissance.</p>
-        <a class="mkt-btn mkt-btn-primary" href="{{ path('app_contact') }}">Nous contacter</a>
+        <p class="mkt-lead">Créez votre espace entrepreneur en quelques minutes, ou écrivez-nous pour être accompagné.</p>
+        <div class="mkt-cta-actions">
+            {% if app.user %}
+                <a class="mkt-btn mkt-btn-primary" href="{{ path(app.user.isAdmin ? 'admin_dashboard' : 'app_dashboard') }}">Mon espace</a>
+            {% else %}
+                <a class="mkt-btn mkt-btn-primary" href="{{ path('app_register') }}">Créer un compte</a>
+            {% endif %}
+            <a class="mkt-btn mkt-btn-line" href="{{ path('app_contact') }}">Nous contacter</a>
+        </div>
     </div>
 </section>
 {% endblock %}
 
 {% block stylesheets %}
-<style>
+<style nonce="{{ csp_nonce }}">
 .mkt-home-hero {
     position: relative;
     min-height: 104vh;
+}
+
+.mkt-home-hero .mkt-hero-media img {
+    filter: brightness(0.32) saturate(0.75);
+    object-position: 72% center;
+}
+
+.mkt-home-hero .mkt-hero-scrim {
+    background:
+        linear-gradient(90deg, rgba(6, 24, 21, 0.94) 0%, rgba(6, 24, 21, 0.9) 58%, rgba(6, 24, 21, 0.82) 100%),
+        linear-gradient(180deg, rgba(6, 24, 21, 0.72) 0%, rgba(6, 24, 21, 0.55) 100%);
+}
+
+.mkt-home-hero .mkt-hero-title,
+.mkt-home-hero .mkt-hero-lead {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
 }
 
 .mkt-home-hero .mkt-hero-inner {

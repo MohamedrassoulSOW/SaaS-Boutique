@@ -22,6 +22,7 @@ use App\Form\PlatformFiscalSettingsType;
 use App\Repository\ActivityLogRepository;
 use App\Repository\MerchantRepository;
 use App\Repository\PaymentRepository;
+use App\Repository\SaleRepository;
 use App\Repository\ShopContractRepository;
 use App\Repository\ShopRepository;
 use App\Repository\SubscriptionRepository;
@@ -32,6 +33,7 @@ use App\Service\BinaryUploadService;
 use App\Service\ContractService;
 use App\Service\FiscalService;
 use App\Service\NotificationService;
+use App\Service\ProfitService;
 use App\Service\SubscriptionBillingService;
 use App\Service\SubscriptionEnforcementService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -57,6 +59,7 @@ class AdminController extends AbstractController
         PaymentRepository $payments,
         SubscriptionBillingService $billing,
         EntityManagerInterface $em,
+        SaleRepository $sales,
     ): Response {
         $allSubs = $subscriptions->findAll();
         $today = new \DateTimeImmutable('today');
@@ -129,6 +132,7 @@ class AdminController extends AbstractController
             'pendingPayments' => $pendingPayments,
             'revenueThisMonth' => $revenueThisMonth,
             'revenuePrevMonth' => $revenuePrevMonth,
+            'shopReports' => $this->shopRevenueRows($shops->findBy([], ['name' => 'ASC']), $sales),
             'payments' => $payments->findBy([], ['createdAt' => 'DESC'], 10),
             'paymentStatusLabels' => [
                 Payment::STATUS_PAID => 'Payé',
@@ -293,8 +297,7 @@ class AdminController extends AbstractController
 
             return $this->redirectToRoute('admin_admins');
         }
-        $connectedUser = $this->getUser();
-        if ($connectedUser instanceof User && $user->getId() === $connectedUser->getId()) {
+        if ($user->getId() === $this->getUser()?->getId()) {
             $this->addFlash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');
 
             return $this->redirectToRoute('admin_admins');
@@ -347,8 +350,7 @@ class AdminController extends AbstractController
 
             return $this->redirectToRoute('admin_admins');
         }
-        $connectedUser = $this->getUser();
-        if ($connectedUser instanceof User && $user->getId() === $connectedUser->getId()) {
+        if ($user->getId() === $this->getUser()?->getId()) {
             $this->addFlash('danger', 'Vous ne pouvez pas suspendre votre propre compte.');
 
             return $this->redirectToRoute('admin_admins');
@@ -704,7 +706,7 @@ class AdminController extends AbstractController
     }
 
     #[Route('/shops', name: 'admin_shops')]
-    public function shops(Request $request, ShopRepository $shops): Response
+    public function shops(Request $request, ShopRepository $shops, SaleRepository $sales): Response
     {
         $page = max(1, $request->query->getInt('page', 1));
         $perPage = 50;
@@ -712,10 +714,56 @@ class AdminController extends AbstractController
         $total = $shops->count([]);
         $pages = (int) ceil($total / $perPage);
 
+        $shopList = $shops->findBy([], ['name' => 'ASC'], $perPage, $offset);
+
         return $this->render('admin/shops.html.twig', [
-            'shops' => $shops->findBy([], ['createdAt' => 'DESC'], $perPage, $offset),
+            'shops' => $shopList,
+            'shopReports' => $this->shopRevenueRows($shopList, $sales),
             'page' => $page,
             'pages' => $pages,
+        ]);
+    }
+
+    #[Route('/shops/{id}/report', name: 'admin_shop_report')]
+    public function shopReport(Shop $shop, Request $request, SaleRepository $sales, ProfitService $profits): Response
+    {
+        [$from, $toExclusive, $toInclusive, $period, $periodLabel] = $this->resolveShopReportPeriod($request, $shop);
+        $summary = $profits->summarize($shop, $from, $toExclusive, null, 'revenue');
+        $tax = $sales->summarizeTaxForShop($shop, $from, $toExclusive);
+        $payments = $sales->paymentBreakdownForShop($shop, $from, $toExclusive);
+
+        $openedAt = $shop->getCreatedAt()?->setTime(0, 0) ?? new \DateTimeImmutable('2000-01-01');
+        $lifetime = $sales->summarizeTaxForShop($shop, $openedAt, new \DateTimeImmutable('tomorrow'));
+        $monthStart = new \DateTimeImmutable('first day of this month midnight');
+        $month = $sales->summarizeTaxForShop($shop, $monthStart, new \DateTimeImmutable('tomorrow'));
+
+        $series = array_values(array_filter(
+            $summary['byDay'],
+            static fn (array $row): bool => $row['revenue'] > 0 || $row['cost'] > 0 || $row['profit'] != 0.0
+        ));
+        if (count($series) > 18) {
+            $series = array_slice($series, -18);
+        }
+
+        return $this->render('admin/shop_report.html.twig', [
+            'shop' => $shop,
+            'period' => $period,
+            'periodLabel' => $periodLabel,
+            'from' => $from,
+            'to' => $toInclusive,
+            'summary' => $summary,
+            'tax' => $tax,
+            'payments' => $payments,
+            'lifetime' => $lifetime,
+            'month' => $month,
+            'series' => $series,
+            'products' => array_slice($summary['byProduct'], 0, 15),
+            'paymentLabels' => [
+                Sale::PAYMENT_CASH => 'Espèces',
+                Sale::PAYMENT_CARD => 'Carte',
+                Sale::PAYMENT_MOBILE => 'Mobile money',
+                Sale::PAYMENT_CREDIT => 'Crédit',
+            ],
         ]);
     }
 
@@ -982,37 +1030,22 @@ class AdminController extends AbstractController
         $canSign = !$contract->isDraft()
             && $contract->getStatus() !== ShopContract::STATUS_TERMINATED;
         $signPlatform = $canSign && $contract->getPlatformSignedAt() === null;
-        $signMerchant = $canSign && $contract->getMerchantSignedAt() === null;
         $platform = $contracts->getPlatform();
 
         $form = null;
-        if ($signPlatform || $signMerchant) {
+        if ($signPlatform) {
             $form = $this->createForm(ContractSignType::class, null, [
-                'sign_platform' => $signPlatform,
-                'sign_merchant' => $signMerchant,
+                'sign_platform' => true,
+                'sign_merchant' => false,
                 'default_platform_signer' => $platform['representative'],
-                'default_merchant_signer' => $contract->getMerchant()?->getUser()?->getFullName() ?? '',
-                'default_merchant_title' => $contract->getMerchant()?->getRepresentativeTitle() ?: 'Gérant',
             ]);
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
                 /** @var User $admin */
                 $admin = $this->getUser();
-                if ($signPlatform && $form->has('platformSignedBy')) {
-                    $contracts->signPlatform($contract, (string) $form->get('platformSignedBy')->getData(), $admin);
-                }
-                if ($signMerchant && $form->has('merchantSignedBy')) {
-                    $contracts->signMerchant(
-                        $contract,
-                        (string) $form->get('merchantSignedBy')->getData(),
-                        (string) $form->get('merchantSignedTitle')->getData(),
-                        $admin
-                    );
-                }
-                $this->addFlash('success', $contract->isFullySigned()
-                    ? 'Contrat entièrement signé. PDF mis à jour.'
-                    : 'Signature enregistrée.');
+                $contracts->signPlatform($contract, (string) $form->get('platformSignedBy')->getData(), $admin);
+                $this->addFlash('success', 'Signature de la plateforme enregistrée. Le commerçant signe depuis son espace.');
 
                 return $this->redirectToRoute('admin_contract_show', ['id' => $contract->getId()]);
             }
@@ -1275,5 +1308,101 @@ class AdminController extends AbstractController
             'form' => $form,
             'settings' => $settings,
         ]);
+    }
+
+    /**
+     * @param list<Shop> $shopList
+     * @return list<array{shop: Shop, month: float, all: float, salesMonth: int, salesAll: int, paid: float}>
+     */
+    private function shopRevenueRows(array $shopList, SaleRepository $sales): array
+    {
+        $monthStart = new \DateTimeImmutable('first day of this month midnight');
+        $tomorrow = new \DateTimeImmutable('tomorrow');
+        $monthTotals = $sales->completedTotalsByShop($monthStart, $tomorrow);
+        $allTotals = $sales->completedTotalsByShop();
+
+        $rows = [];
+        foreach ($shopList as $shop) {
+            $id = (int) $shop->getId();
+            $rows[] = [
+                'shop' => $shop,
+                'month' => $monthTotals[$id]['revenue'] ?? 0.0,
+                'all' => $allTotals[$id]['revenue'] ?? 0.0,
+                'salesMonth' => $monthTotals[$id]['sales'] ?? 0,
+                'salesAll' => $allTotals[$id]['sales'] ?? 0,
+                'paid' => $allTotals[$id]['paid'] ?? 0.0,
+            ];
+        }
+
+        usort($rows, static fn (array $a, array $b): int => $b['month'] <=> $a['month'] ?: $b['all'] <=> $a['all']);
+
+        return $rows;
+    }
+
+    /**
+     * @return array{0: \DateTimeImmutable, 1: \DateTimeImmutable, 2: \DateTimeImmutable, 3: string, 4: string}
+     */
+    private function resolveShopReportPeriod(Request $request, Shop $shop): array
+    {
+        $period = (string) $request->query->get('period', 'all');
+        $today = new \DateTimeImmutable('today');
+        $tomorrow = $today->modify('+1 day');
+        $opened = $shop->getCreatedAt()?->setTime(0, 0) ?? new \DateTimeImmutable('2000-01-01');
+
+        if (\in_array($period, ['today', 'week', 'month', 'last_month', 'year', 'all'], true)) {
+            return match ($period) {
+                'today' => [$today, $tomorrow, $today, 'today', "Aujourd'hui"],
+                'week' => [$today->modify('-6 days'), $tomorrow, $today, 'week', '7 derniers jours'],
+                'month' => [
+                    new \DateTimeImmutable('first day of this month midnight'),
+                    $tomorrow,
+                    $today,
+                    'month',
+                    'Mois en cours',
+                ],
+                'last_month' => [
+                    new \DateTimeImmutable('first day of last month midnight'),
+                    new \DateTimeImmutable('first day of this month midnight'),
+                    new \DateTimeImmutable('last day of last month midnight'),
+                    'last_month',
+                    'Mois précédent',
+                ],
+                'year' => [
+                    new \DateTimeImmutable('first day of January this year midnight'),
+                    $tomorrow,
+                    $today,
+                    'year',
+                    'Année en cours',
+                ],
+                default => [$opened, $tomorrow, $today, 'all', 'Depuis l\'ouverture'],
+            };
+        }
+
+        $fromRaw = (string) $request->query->get('from', $opened->format('Y-m-d'));
+        $toRaw = (string) $request->query->get('to', $today->format('Y-m-d'));
+
+        try {
+            $from = new \DateTimeImmutable($fromRaw.' 00:00:00');
+        } catch (\Exception) {
+            $from = $opened;
+        }
+
+        try {
+            $toInclusive = new \DateTimeImmutable($toRaw.' 00:00:00');
+        } catch (\Exception) {
+            $toInclusive = $today;
+        }
+
+        if ($from > $toInclusive) {
+            [$from, $toInclusive] = [$toInclusive, $from];
+        }
+
+        return [
+            $from,
+            $toInclusive->modify('+1 day'),
+            $toInclusive,
+            'custom',
+            sprintf('Du %s au %s', $from->format('d/m/Y'), $toInclusive->format('d/m/Y')),
+        ];
     }
 }

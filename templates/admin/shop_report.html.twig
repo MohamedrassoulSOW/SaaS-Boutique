@@ -1,0 +1,184 @@
+{% extends 'base.html.twig' %}
+{% block title %}Rapport {{ shop.name }} — Admin{% endblock %}
+{% block body %}
+<section class="dash-hero">
+    <div class="dash-hero-main">
+        <div class="dash-eyebrow">Rapport boutique</div>
+        <h1 class="page-title h2">{{ shop.name }}</h1>
+        <p class="dash-subtitle">
+            {{ shop.merchant.companyName }}
+            · {{ periodLabel }}
+            · {{ shop.currency }}
+        </p>
+    </div>
+    <div class="dash-hero-aside">
+        <div class="dash-actions">
+            <a href="{{ path('admin_shops') }}" class="btn btn-outline-brand">Toutes les entreprises</a>
+        </div>
+    </div>
+</section>
+
+<div class="dash-kpi-grid dash-kpi-grid--3 mb-4">
+    <div class="stat-card tone-info">
+        <div class="stat-label">CA total</div>
+        <div class="stat-value">{{ lifetime.gross|money(shop.currency) }}</div>
+        <div class="stat-meta">{{ lifetime.salesCount }} vente(s) depuis l'ouverture</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">CA du mois</div>
+        <div class="stat-value">{{ month.gross|money(shop.currency) }}</div>
+        <div class="stat-meta">{{ month.salesCount }} vente(s) ce mois</div>
+    </div>
+    <div class="stat-card tone-ok">
+        <div class="stat-label">Encaissé au total</div>
+        <div class="stat-value">{{ lifetime.paid|money(shop.currency) }}</div>
+        <div class="stat-meta">Reste {{ (lifetime.gross - lifetime.paid)|money(shop.currency) }}</div>
+    </div>
+</div>
+
+<form method="get" class="panel mb-4">
+    <div class="panel-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1" for="period">Période</label>
+                <select name="period" id="period" class="form-select form-select-sm">
+                    <option value="all" {{ period == 'all' ? 'selected' }}>Depuis l'ouverture</option>
+                    <option value="today" {{ period == 'today' ? 'selected' }}>Aujourd'hui</option>
+                    <option value="week" {{ period == 'week' ? 'selected' }}>7 derniers jours</option>
+                    <option value="month" {{ period == 'month' ? 'selected' }}>Mois en cours</option>
+                    <option value="last_month" {{ period == 'last_month' ? 'selected' }}>Mois précédent</option>
+                    <option value="year" {{ period == 'year' ? 'selected' }}>Année en cours</option>
+                    <option value="custom" {{ period == 'custom' ? 'selected' }}>Période libre</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1" for="from">Du</label>
+                <input type="date" class="form-control form-control-sm" id="from" name="from" value="{{ from|date('Y-m-d') }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1" for="to">Au</label>
+                <input type="date" class="form-control form-control-sm" id="to" name="to" value="{{ to|date('Y-m-d') }}">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-brand btn-sm" type="submit">Afficher</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="dash-kpi-grid mb-4">
+    <div class="stat-card tone-info">
+        <div class="stat-label">Chiffre d'affaires</div>
+        <div class="stat-value">{{ tax.gross|money(shop.currency) }}</div>
+        <div class="stat-meta">{{ tax.salesCount }} vente(s) · {{ periodLabel }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Encaissé</div>
+        <div class="stat-value">{{ tax.paid|money(shop.currency) }}</div>
+        <div class="stat-meta">Reste {{ (tax.gross - tax.paid)|money(shop.currency) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">TVA collectée</div>
+        <div class="stat-value">{{ tax.tax|money(shop.currency) }}</div>
+        <div class="stat-meta">Hors taxe {{ tax.net|money(shop.currency) }}</div>
+    </div>
+    <div class="stat-card tone-warn">
+        <div class="stat-label">Coût des ventes</div>
+        <div class="stat-value">{{ summary.cost|money(shop.currency) }}</div>
+        <div class="stat-meta">{{ summary.itemsSold }} article(s)</div>
+    </div>
+    <div class="stat-card {{ summary.profit >= 0 ? 'tone-ok' : 'tone-danger' }}">
+        <div class="stat-label">Bénéfice brut</div>
+        <div class="stat-value">{{ summary.profit|money(shop.currency) }}</div>
+        <div class="stat-meta">Marge {{ summary.margin|number_format(1, ',', ' ') }} %</div>
+    </div>
+    <div class="stat-card {{ summary.netProfit >= 0 ? 'tone-ok' : 'tone-danger' }}">
+        <div class="stat-label">Bénéfice net</div>
+        <div class="stat-value">{{ summary.netProfit|money(shop.currency) }}</div>
+        <div class="stat-meta">Dépenses {{ summary.expenses|money(shop.currency) }}</div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="mb-0">Encaissements</h2></div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>Mode</th><th class="text-end">Ventes</th><th class="text-end">Montant</th></tr></thead>
+                    <tbody>
+                    {% for row in payments %}
+                    <tr>
+                        <td>{{ paymentLabels[row.method]|default(row.method) }}</td>
+                        <td class="text-end">{{ row.sales }}</td>
+                        <td class="text-end">{{ row.revenue|money(shop.currency) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-muted p-3">Aucune vente sur cette période</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="mb-0">Évolution</h2></div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>Période</th><th class="text-end">CA</th><th class="text-end">Bénéfice</th></tr></thead>
+                    <tbody>
+                    {% for row in series %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        <td class="text-end">{{ row.revenue|money(shop.currency) }}</td>
+                        <td class="text-end">{{ row.profit|money(shop.currency) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-muted p-3">Aucune vente sur cette période</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2 class="mb-0">Produits</h2>
+        <p class="text-muted small mb-0">Les 15 plus gros chiffres d'affaires de la période</p>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+            <tr>
+                <th>Produit</th>
+                <th class="text-end">Qté</th>
+                <th class="text-end">CA</th>
+                <th class="text-end">Coût</th>
+                <th class="text-end">Bénéfice</th>
+                <th class="text-end">Marge</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in products %}
+            <tr>
+                <td>
+                    {{ row.name }}
+                    {% if row.reference %}<div class="small text-muted">{{ row.reference }}</div>{% endif %}
+                </td>
+                <td class="text-end">{{ row.qty|number_format(0, ',', ' ') }}</td>
+                <td class="text-end">{{ row.revenue|money(shop.currency) }}</td>
+                <td class="text-end">{{ row.cost|money(shop.currency) }}</td>
+                <td class="text-end">{{ row.profit|money(shop.currency) }}</td>
+                <td class="text-end">{{ row.margin|number_format(1, ',', ' ') }} %</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted p-3">Aucun produit vendu sur cette période</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

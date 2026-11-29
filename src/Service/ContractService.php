@@ -10,6 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Twig\Environment;
 
 class ContractService
@@ -253,6 +254,11 @@ class ContractService
 
     public function signMerchant(ShopContract $contract, string $signerName, string $title, User $actor): void
     {
+        $merchantUser = $contract->getMerchant()?->getUser();
+        if ($actor->isAdmin() || !$merchantUser || $merchantUser->getId() !== $actor->getId()) {
+            throw new AccessDeniedHttpException('Seul le commerçant peut signer ce contrat.');
+        }
+
         $contract->setMerchantSignedBy(trim($signerName));
         $contract->setMerchantSignedTitle(trim($title));
         $contract->setMerchantSignedAt(new \DateTimeImmutable());

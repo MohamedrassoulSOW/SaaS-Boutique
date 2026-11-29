@@ -1,16 +1,19 @@
 {% extends 'base.html.twig' %}
-{% block title %}Entreprises{% endblock %}
+{% block title %}Boutiques{% endblock %}
 {% block body %}
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
         <div class="text-muted small mb-1">Organisation</div>
-        <h1 class="page-title h2 mb-0">Mes entreprises</h1>
-        <p class="text-muted mb-0">Les entreprises sont créées par l'administration sur demande.</p>
+        <h1 class="page-title h2 mb-0">Mes boutiques</h1>
+        <p class="text-muted mb-0">Activez la boutique sur laquelle vous travaillez.</p>
     </div>
+    {% if is_granted('ROLE_MERCHANT') %}
+        <a class="btn btn-brand" href="{{ path('app_shop_new') }}"><i class="bi bi-plus-lg me-1"></i>Créer une boutique</a>
+    {% endif %}
 </div>
 <div class="row g-3">
 {% for shop in shops %}
-    <div class="col-md-4">
+    <div class="col-md-6 col-xl-4">
         <div class="stat-card h-100">
             {% if shop.hasLogo %}
                 <img src="{{ path('app_media_shop_logo', {id: shop.id}) }}" alt="" class="mb-2" style="max-height:48px;display:block;margin:0 auto">
@@ -20,7 +23,7 @@
                 {% if current and current.id == shop.id %}<span class="badge-ok">Active</span>{% endif %}
             </div>
             <p class="text-muted small mb-3">{{ shop.address ?: 'Adresse non renseignée' }}</p>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
                 {% if current and current.id == shop.id %}
                     <span class="btn btn-sm btn-brand disabled">Active</span>
                 {% else %}
@@ -40,9 +43,14 @@
     </div>
 {% else %}
     <div class="col-12">
-        <div class="alert alert-info">
-            Aucune entreprise pour le moment. Contactez l'administrateur pour en faire créer une.
-        </div>
+        <section class="dash-empty">
+            <div class="dash-empty-icon"><i class="bi bi-shop"></i></div>
+            <h2 class="h4 page-title">Aucune boutique</h2>
+            <p class="text-muted">Créez votre première boutique pour enregistrer des produits et des ventes.</p>
+            {% if is_granted('ROLE_MERCHANT') %}
+                <a class="btn btn-brand" href="{{ path('app_shop_new') }}">Créer ma boutique</a>
+            {% endif %}
+        </section>
     </div>
 {% endfor %}
 </div>

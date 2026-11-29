@@ -15,7 +15,6 @@
         <div class="dash-clock" data-dash-clock>—</div>
         <div class="dash-actions">
             <a href="{{ path('app_guide') }}" class="btn btn-outline-brand" rel="noopener"><i class="bi bi-book me-1"></i>Guide</a>
-            <a href="{{ path('admin_fiscal') }}" class="btn btn-brand"><i class="bi bi-pencil-square me-1"></i>Mettre à jour la plateforme</a>
             <a href="{{ path('admin_subscriptions') }}" class="btn btn-brand"><i class="bi bi-credit-card me-1"></i>Gérer les abonnements</a>
         </div>
     </div>
@@ -178,6 +177,40 @@
                 <canvas id="adminStatusChart" height="160" aria-label="Répartition par statut"></canvas>
             </div>
         </div>
+    </div>
+</div>
+
+<div class="panel mb-4">
+    <div class="panel-head d-flex justify-content-between align-items-center gap-2">
+        <div>
+            <h2 class="mb-0">Chiffre d'affaires des boutiques</h2>
+            <p class="text-muted small mb-0">Ventes terminées, hors ventes annulées</p>
+        </div>
+        <a href="{{ path('admin_shops') }}" class="btn btn-sm btn-outline-brand">Toutes les entreprises</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+            <tr>
+                <th>Boutique</th>
+                <th class="text-end">CA du mois</th>
+                <th class="text-end">CA total</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in shopReports %}
+            <tr>
+                <td class="fw-semibold">{{ row.shop.name }}</td>
+                <td class="text-end">{{ row.month|money(row.shop.currency) }}</td>
+                <td class="text-end">{{ row.all|money(row.shop.currency) }}</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ path('admin_shop_report', {id: row.shop.id}) }}">Rapport</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-muted p-3">Aucune boutique</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 

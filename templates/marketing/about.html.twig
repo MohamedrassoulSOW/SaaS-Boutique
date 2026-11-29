@@ -46,4 +46,20 @@
         </div>
     </div>
 </section>
+
+<section class="mkt-section">
+    <div class="mkt-wrap reveal-up">
+        <h2 class="mkt-h2">Passez à {{ app_name }}.</h2>
+        <p class="mkt-lead">Créez votre compte entrepreneur, ou contactez-nous si vous préférez être accompagné.</p>
+        <div class="mkt-cta-actions">
+            {% if app.user %}
+                <a class="mkt-btn mkt-btn-primary" href="{{ path(app.user.isAdmin ? 'admin_dashboard' : 'app_dashboard') }}">Mon espace</a>
+            {% else %}
+                <a class="mkt-btn mkt-btn-primary" href="{{ path('app_register') }}">Créer un compte</a>
+                <a class="mkt-btn mkt-btn-line" href="{{ path('app_login') }}">Se connecter</a>
+            {% endif %}
+            <a class="mkt-btn mkt-btn-line" href="{{ path('app_contact') }}">Nous contacter</a>
+        </div>
+    </div>
+</section>
 {% endblock %}

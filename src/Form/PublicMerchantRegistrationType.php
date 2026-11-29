@@ -39,8 +39,8 @@ class PublicMerchantRegistrationType extends AbstractType
                 'required' => false,
             ])
             ->add('companyName', TextType::class, [
-                'label' => 'Nom de votre entreprise',
-                'constraints' => [new Assert\NotBlank(message: 'Veuillez indiquer le nom de votre entreprise.')],
+                'label' => 'Nom de la boutique',
+                'constraints' => [new Assert\NotBlank(message: 'Veuillez indiquer le nom de la boutique.')],
             ])
             ->add('legalForm', ChoiceType::class, [
                 'label' => 'Forme juridique',
@@ -85,8 +85,8 @@ class PublicMerchantRegistrationType extends AbstractType
                 'label' => 'Formule',
                 'choices' => [
                     'Gratuit' => Subscription::PLAN_FREE,
-                    'Basique' => Subscription::PLAN_BASIC,
-                    'Pro' => Subscription::PLAN_PRO,
+                    'Basique — 15 000 F / mois' => Subscription::PLAN_BASIC,
+                    'Pro — 25 000 F / mois' => Subscription::PLAN_PRO,
                 ],
                 'data' => Subscription::PLAN_BASIC,
             ])

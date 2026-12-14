@@ -635,13 +635,16 @@ class AdminController extends AbstractController
             $this->purgeShop($em, $shop);
         }
 
+        $em->createQuery('DELETE FROM App\Entity\ShopContract c WHERE c.merchant = :merchant AND c.shop IS NULL')
+            ->setParameter('merchant', $merchant)
+            ->execute();
+
         $subscription = $merchant->getSubscription();
         if ($subscription) {
-            foreach ($subscription->getPayments()->toArray() as $payment) {
-                $em->remove($payment);
-            }
+            $em->createQuery('DELETE FROM App\Entity\Payment p WHERE p.subscription = :subscription')
+                ->setParameter('subscription', $subscription)
+                ->execute();
             $em->remove($subscription);
-            $merchant->setSubscription(null);
         }
 
         if ($user) {
@@ -664,28 +667,33 @@ class AdminController extends AbstractController
             return;
         }
 
-        $em->createQuery('DELETE FROM App\Entity\Notification n WHERE n.shop = :shop')
+        foreach ([
+            'DELETE FROM App\Entity\CustomerPayment cp WHERE cp.shop = :shop',
+            'DELETE FROM App\Entity\Expense e WHERE e.shop = :shop',
+            'DELETE FROM App\Entity\CashSession cs WHERE cs.shop = :shop',
+            'DELETE FROM App\Entity\Notification n WHERE n.shop = :shop',
+        ] as $dql) {
+            $em->createQuery($dql)->setParameter('shop', $shop)->execute();
+        }
+
+        $saleIds = $em->createQuery('SELECT s.id FROM App\Entity\Sale s WHERE s.shop = :shop')
             ->setParameter('shop', $shop)
-            ->execute();
+            ->getSingleColumnResult();
+        if ($saleIds !== []) {
+            $em->createQuery('DELETE FROM App\Entity\Invoice i WHERE i.sale IN (:ids)')
+                ->setParameter('ids', $saleIds)
+                ->execute();
+            $em->createQuery('DELETE FROM App\Entity\SaleItem si WHERE si.sale IN (:ids)')
+                ->setParameter('ids', $saleIds)
+                ->execute();
+        }
+
         $em->createQuery('UPDATE App\Entity\ActivityLog a SET a.shop = NULL WHERE a.shop = :shop')
             ->setParameter('shop', $shop)
             ->execute();
-
-        foreach ($em->getRepository(Sale::class)->findBy(['shop' => $shop]) as $sale) {
-            $em->remove($sale);
-        }
-
-        foreach ($em->getRepository(StockMovement::class)->findBy(['shop' => $shop]) as $movement) {
-            $em->remove($movement);
-        }
-
-        foreach ($em->getRepository(Inventory::class)->findBy(['shop' => $shop]) as $inventory) {
-            $em->remove($inventory);
-        }
-
-        foreach ($em->getRepository(PurchaseOrder::class)->findBy(['shop' => $shop]) as $order) {
-            $em->remove($order);
-        }
+        $em->createQuery('UPDATE App\Entity\User u SET u.preferredShop = NULL WHERE u.preferredShop = :shop')
+            ->setParameter('shop', $shop)
+            ->execute();
 
         $memberUsers = [];
         foreach ($shop->getMembers()->toArray() as $member) {
@@ -693,25 +701,39 @@ class AdminController extends AbstractController
             if ($memberUser && $memberUser->isEmployee()) {
                 $memberUsers[$memberUser->getId()] = $memberUser;
             }
-            $em->remove($member);
         }
 
-        $contract = $shop->getContract();
-        if ($contract) {
-            $em->remove($contract);
+        $inventoryIds = $em->createQuery('SELECT i.id FROM App\Entity\Inventory i WHERE i.shop = :shop')
+            ->setParameter('shop', $shop)
+            ->getSingleColumnResult();
+        if ($inventoryIds !== []) {
+            $em->createQuery('DELETE FROM App\Entity\InventoryItem ii WHERE ii.inventory IN (:ids)')
+                ->setParameter('ids', $inventoryIds)
+                ->execute();
         }
 
-        foreach ($shop->getProducts()->toArray() as $product) {
-            $em->remove($product);
+        $orderIds = $em->createQuery('SELECT po.id FROM App\Entity\PurchaseOrder po WHERE po.shop = :shop')
+            ->setParameter('shop', $shop)
+            ->getSingleColumnResult();
+        if ($orderIds !== []) {
+            $em->createQuery('DELETE FROM App\Entity\PurchaseOrderItem poi WHERE poi.purchaseOrder IN (:ids)')
+                ->setParameter('ids', $orderIds)
+                ->execute();
         }
-        foreach ($shop->getCategories()->toArray() as $category) {
-            $em->remove($category);
-        }
-        foreach ($shop->getSuppliers()->toArray() as $supplier) {
-            $em->remove($supplier);
-        }
-        foreach ($shop->getCustomers()->toArray() as $customer) {
-            $em->remove($customer);
+
+        foreach ([
+            'DELETE FROM App\Entity\Sale s WHERE s.shop = :shop',
+            'DELETE FROM App\Entity\StockMovement sm WHERE sm.shop = :shop',
+            'DELETE FROM App\Entity\Inventory i WHERE i.shop = :shop',
+            'DELETE FROM App\Entity\PurchaseOrder po WHERE po.shop = :shop',
+            'DELETE FROM App\Entity\ShopMember m WHERE m.shop = :shop',
+            'DELETE FROM App\Entity\ShopContract c WHERE c.shop = :shop',
+            'DELETE FROM App\Entity\Product p WHERE p.shop = :shop',
+            'DELETE FROM App\Entity\Category c WHERE c.shop = :shop',
+            'DELETE FROM App\Entity\Supplier s WHERE s.shop = :shop',
+            'DELETE FROM App\Entity\Customer c WHERE c.shop = :shop',
+        ] as $dql) {
+            $em->createQuery($dql)->setParameter('shop', $shop)->execute();
         }
 
         $em->remove($shop);
@@ -724,12 +746,7 @@ class AdminController extends AbstractController
                 }
             }
             if ($remaining === 0) {
-                $em->createQuery('DELETE FROM App\Entity\Notification n WHERE n.user = :user')
-                    ->setParameter('user', $memberUser)
-                    ->execute();
-                $em->createQuery('UPDATE App\Entity\ActivityLog a SET a.user = NULL WHERE a.user = :user')
-                    ->setParameter('user', $memberUser)
-                    ->execute();
+                $this->detachUserReferences($em, $memberUser);
                 $em->remove($memberUser);
             }
         }

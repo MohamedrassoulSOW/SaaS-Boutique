@@ -1,0 +1,619 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ shop.name }} — Admin{% endblock %}
+{% block body %}
+<section class="dash-hero">
+    <div class="dash-hero-main">
+        <div class="dash-eyebrow">Fiche boutique</div>
+        <h1 class="page-title h2">{{ shop.name }}</h1>
+        <p class="dash-subtitle">
+            {{ shop.merchant.companyName }}
+            · {{ shop.currency }}
+            {% if shop.address %}· {{ shop.address }}{% endif %}
+        </p>
+    </div>
+    <div class="dash-hero-aside">
+        <a href="{{ path('admin_shops') }}" class="btn btn-outline-brand">Toutes les entreprises</a>
+    </div>
+</section>
+
+<div class="dash-kpi-grid mb-4">
+    <div class="stat-card tone-info">
+        <div class="stat-label">CA total</div>
+        <div class="stat-value">{{ summary.lifetimeGross|money(shop.currency) }}</div>
+        <div class="stat-meta">{{ summary.sales }} vente(s) terminée(s)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">CA du mois</div>
+        <div class="stat-value">{{ summary.monthGross|money(shop.currency) }}</div>
+        <div class="stat-meta">Ventes terminées</div>
+    </div>
+    <div class="stat-card {{ summary.lowStock > 0 ? 'tone-warn' : '' }}">
+        <div class="stat-label">Catalogue</div>
+        <div class="stat-value">{{ summary.products }}</div>
+        <div class="stat-meta">{{ summary.lowStock }} sous le seuil · stock {{ summary.stockValue|money(shop.currency) }}</div>
+    </div>
+    <div class="stat-card {{ summary.debt > 0 ? 'tone-warn' : '' }}">
+        <div class="stat-label">Clients</div>
+        <div class="stat-value">{{ summary.customers }}</div>
+        <div class="stat-meta">Crédits {{ summary.debt|money(shop.currency) }}</div>
+    </div>
+</div>
+
+{% include 'admin/_shop_nav.html.twig' %}
+
+{% if onglet == 'fiche' %}
+{% set merchant = shop.merchant %}
+{% set owner = merchant.user %}
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-head">
+                <h2 class="mb-0">Boutique</h2>
+                {% if shop.active %}<span class="badge-ok">Active</span>{% else %}<span class="badge-stock">Inactive</span>{% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <tbody>
+                    <tr><th>Nom</th><td>{{ shop.name }}</td></tr>
+                    <tr><th>Adresse</th><td>{{ shop.address ?: '—' }}</td></tr>
+                    <tr><th>Téléphone</th><td>{{ shop.phone ?: '—' }}</td></tr>
+                    <tr><th>Email</th><td>{{ shop.email ?: '—' }}</td></tr>
+                    <tr><th>Devise</th><td>{{ shop.currency }}</td></tr>
+                    <tr><th>Ouverte le</th><td>{{ shop.createdAt|date('d/m/Y') }}</td></tr>
+                    <tr><th>Prochaine facture</th><td>n° {{ shop.invoiceSequence + 1 }}</td></tr>
+                    <tr><th>TVA</th><td>{{ shop.taxEnabled ? 'Activée' : 'Désactivée' }}</td></tr>
+                    <tr><th>Taux configuré</th><td>{{ shop.vatRate ? shop.vatRate|number_format(2, ',', ' ') ~ ' %' : 'Taux plateforme' }}</td></tr>
+                    <tr><th>Prix saisis</th><td>{{ shop.pricesIncludeTax ? 'TTC' : 'HT' }}</td></tr>
+                    <tr><th>Logo</th><td>{% if shop.logoMime %}<img src="{{ path('app_media_shop_logo', {id: shop.id}) }}" alt="Logo {{ shop.name }}" style="max-height:64px">{% else %}—{% endif %}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="mb-0">Entrepreneur</h2></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <tbody>
+                    <tr><th>Société</th><td>{{ merchant.companyName }}</td></tr>
+                    <tr><th>Forme</th><td>{{ merchant.legalForm ?: '—' }}</td></tr>
+                    <tr><th>NINEA</th><td>{{ merchant.taxId ?: '—' }}</td></tr>
+                    <tr><th>RCCM</th><td>{{ merchant.registrationNumber ?: '—' }}</td></tr>
+                    <tr><th>Qualité</th><td>{{ merchant.representativeTitle ?: '—' }}</td></tr>
+                    <tr><th>Adresse</th><td>{{ merchant.address ?: '—' }}{% if merchant.postalCode %} {{ merchant.postalCode }}{% endif %}{% if merchant.city %} {{ merchant.city }}{% endif %}{% if merchant.country %} · {{ merchant.country }}{% endif %}</td></tr>
+                    <tr><th>Compte</th><td>{% if owner %}{{ owner.fullName }}<div class="small text-muted">{{ owner.email }}{% if owner.phone %} · {{ owner.phone }}{% endif %}</div>{% else %}—{% endif %}</td></tr>
+                    <tr><th>Statut du compte</th><td>{% if owner %}{{ owner.active ? 'Actif' : 'Inactif' }}{% if owner.suspended %} · Suspendu{% endif %}{% else %}—{% endif %}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="mb-0">Abonnement</h2></div>
+            {% if subscription %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <tbody>
+                    <tr><th>Formule</th><td>{{ labels.plan[subscription.plan]|default(subscription.plan) }}</td></tr>
+                    <tr><th>Statut</th><td>{{ labels.subscription[subscription.status]|default(subscription.status) }}</td></tr>
+                    <tr><th>Prix</th><td>{{ subscription.price|money('XOF') }} / {{ subscription.billingPeriod == 'annual' ? 'an' : 'mois' }}</td></tr>
+                    <tr><th>Début</th><td>{{ subscription.startsAt|date('d/m/Y') }}</td></tr>
+                    <tr><th>Fin</th><td>{{ subscription.endsAt ? subscription.endsAt|date('d/m/Y') : '—' }}</td></tr>
+                    <tr><th>Prochaine échéance</th><td>{{ subscription.nextDueAt ? subscription.nextDueAt|date('d/m/Y') : '—' }}</td></tr>
+                    <tr><th>Dernier paiement</th><td>{{ subscription.lastPaidAt ? subscription.lastPaidAt|date('d/m/Y') : '—' }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted p-3 mb-0">Aucun abonnement.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-head">
+                <h2 class="mb-0">Contrat</h2>
+                {% if contract %}<a class="btn btn-sm btn-outline-brand" href="{{ path('admin_contract_show', {id: contract.id}) }}">Ouvrir</a>{% endif %}
+            </div>
+            {% if contract %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <tbody>
+                    <tr><th>Numéro</th><td>{{ contract.number }}</td></tr>
+                    <tr><th>Statut</th><td>{{ contract.statusLabel }}</td></tr>
+                    <tr><th>Formule</th><td>{{ contract.planLabel }} · {{ contract.price|money('XOF') }} · {{ contract.billingLabel }}</td></tr>
+                    <tr><th>Période</th><td>{{ contract.startsAt|date('d/m/Y') }} → {{ contract.endsAt|date('d/m/Y') }}</td></tr>
+                    <tr><th>Version</th><td>{{ contract.termsVersion }}</td></tr>
+                    <tr><th>Signature plateforme</th><td>{{ contract.platformSignedBy ?: '—' }}{% if contract.platformSignedAt %} · {{ contract.platformSignedAt|date('d/m/Y H:i') }}{% endif %}</td></tr>
+                    <tr><th>Signature entrepreneur</th><td>{{ contract.merchantSignedBy ?: '—' }}{% if contract.merchantSignedTitle %} ({{ contract.merchantSignedTitle }}){% endif %}{% if contract.merchantSignedAt %} · {{ contract.merchantSignedAt|date('d/m/Y H:i') }}{% endif %}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            {% if contract.discussionNotes %}
+            <div class="p-3 small text-muted">{{ contract.discussionNotes }}</div>
+            {% endif %}
+            {% else %}
+            <p class="text-muted p-3 mb-0">Aucun contrat rattaché.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if subPayments %}
+<div class="panel">
+    <div class="panel-head"><h2 class="mb-0">Paiements d'abonnement</h2></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Date</th><th>Référence</th><th>Mode</th><th>Statut</th><th class="text-end">Montant</th><th class="text-end">TVA</th><th>Échéance</th><th>Payé le</th></tr></thead>
+            <tbody>
+            {% for payment in subPayments %}
+            <tr>
+                <td>{{ payment.createdAt|date('d/m/Y') }}</td>
+                <td>{{ payment.reference ?: '—' }}</td>
+                <td>{{ payment.method ?: '—' }}</td>
+                <td>{{ labels.subPayment[payment.status]|default(payment.status) }}</td>
+                <td class="text-end">{{ payment.amount|money('XOF') }}</td>
+                <td class="text-end">{{ payment.taxAmount|money('XOF') }} <span class="text-muted">({{ payment.taxRate|number_format(1, ',', ' ') }} %)</span></td>
+                <td>{{ payment.dueAt ? payment.dueAt|date('d/m/Y') : '—' }}</td>
+                <td>{{ payment.paidAt ? payment.paidAt|date('d/m/Y') : '—' }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% if onglet == 'catalogue' %}
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="mb-0">Catégories</h2><span class="text-muted small">{{ categories|length }}</span></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Nom</th><th>Description</th></tr></thead>
+                    <tbody>
+                    {% for category in categories %}
+                    <tr><td>{{ category.name }}</td><td class="text-muted">{{ category.description ?: '—' }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-muted p-3">Aucune catégorie</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="mb-0">Fournisseurs</h2><span class="text-muted small">{{ suppliers|length }}</span></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Nom</th><th>Téléphone</th><th>Email</th><th>Adresse</th></tr></thead>
+                    <tbody>
+                    {% for supplier in suppliers %}
+                    <tr>
+                        <td class="fw-semibold">{{ supplier.name }}</td>
+                        <td>{{ supplier.phone ?: '—' }}</td>
+                        <td>{{ supplier.email ?: '—' }}</td>
+                        <td>{{ supplier.address ?: '—' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted p-3">Aucun fournisseur</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div>
+            <h2 class="mb-0">Produits</h2>
+            <p class="text-muted small mb-0">{{ products.total }} produit(s){% if q %} pour « {{ q }} »{% endif %}</p>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="onglet" value="catalogue">
+            <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Nom, référence, code-barres" aria-label="Rechercher un produit">
+            <button class="btn btn-sm btn-brand" type="submit">Filtrer</button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Catégorie</th>
+                <th class="text-end">Achat</th>
+                <th class="text-end">Vente</th>
+                <th class="text-end">Stock</th>
+                <th class="text-end">Seuil</th>
+                <th>État</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in products.rows %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if row.photoMime %}
+                            <img src="{{ path('admin_shop_product_photo', {id: shop.id, productId: row.id}) }}" alt="" width="36" height="36" style="object-fit:cover">
+                        {% endif %}
+                        <div>
+                            <div class="fw-semibold">{{ row.name }}</div>
+                            <div class="small text-muted">
+                                {{ row.reference ?: 'Sans référence' }}
+                                {% if row.barcode %} · {{ row.barcode }}{% endif %}
+                                {% if row.brand %} · {{ row.brand }}{% endif %}
+                            </div>
+                            {% if row.description %}
+                                <div class="small text-muted">{{ row.description|length > 160 ? row.description|slice(0, 160) ~ '…' : row.description }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>{{ row.categoryName ?: '—' }}</td>
+                <td class="text-end">{{ row.purchasePrice|money(shop.currency) }}</td>
+                <td class="text-end">{{ row.salePrice|money(shop.currency) }}</td>
+                <td class="text-end {{ row.quantity <= row.minStock ? 'text-danger fw-semibold' : '' }}">{{ row.quantity }}</td>
+                <td class="text-end">{{ row.minStock }}</td>
+                <td>{% if row.isActive %}<span class="badge-ok">Actif</span>{% else %}<span class="badge-stock">Inactif</span>{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted p-3">Aucun produit</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: products.page, pages: products.pages, param: 'page'} %}
+</div>
+{% endif %}
+
+{% if onglet == 'ventes' %}
+<div class="panel">
+    <div class="panel-head">
+        <div>
+            <h2 class="mb-0">Ventes</h2>
+            <p class="text-muted small mb-0">{{ sales.total }} vente(s){% if q %} pour « {{ q }} »{% endif %}. Ouvrir une ligne pour le détail.</p>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="onglet" value="ventes">
+            <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Référence, client, téléphone" aria-label="Rechercher une vente">
+            <button class="btn btn-sm btn-brand" type="submit">Filtrer</button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Référence</th>
+                <th>Client</th>
+                <th>Vendeur</th>
+                <th>Statut</th>
+                <th>Paiement</th>
+                <th class="text-end">Remise</th>
+                <th class="text-end">TVA</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">Payé</th>
+                <th class="text-end">Reste</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for sale in sales.rows %}
+            <tr>
+                <td>{{ sale.soldAt|date('d/m/Y H:i') }}</td>
+                <td><a href="{{ path('admin_shop_sale', {id: shop.id, saleId: sale.id}) }}">{{ sale.reference }}</a></td>
+                <td>{{ sale.customer ? sale.customer.fullName : 'Comptoir' }}</td>
+                <td>{{ sale.soldBy ? sale.soldBy.fullName : '—' }}</td>
+                <td>{{ labels.saleStatus[sale.status]|default(sale.status) }}</td>
+                <td>{{ labels.payment[sale.paymentMethod]|default(sale.paymentMethod) }}</td>
+                <td class="text-end">{{ sale.discount|money(shop.currency) }}</td>
+                <td class="text-end">{{ sale.taxAmount|money(shop.currency) }} <span class="text-muted">({{ sale.taxRate|number_format(1, ',', ' ') }} %)</span></td>
+                <td class="text-end fw-semibold">{{ sale.total|money(shop.currency) }}</td>
+                <td class="text-end">{{ sale.amountPaid|money(shop.currency) }}</td>
+                <td class="text-end">{{ (sale.total - sale.amountPaid)|money(shop.currency) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="11" class="text-muted p-3">Aucune vente</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: sales.page, pages: sales.pages, param: 'page'} %}
+</div>
+{% endif %}
+
+{% if onglet == 'stock' %}
+<div class="panel mb-3">
+    <div class="panel-head"><h2 class="mb-0">Mouvements de stock</h2><span class="text-muted small">{{ movements.total }}</span></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th class="text-end">Qté</th><th class="text-end">Avant</th><th class="text-end">Après</th><th>Motif</th><th>Par</th></tr></thead>
+            <tbody>
+            {% for row in movements.rows %}
+            <tr>
+                <td>{{ row.createdAt|date('d/m/Y H:i') }}</td>
+                <td>{{ row.productName }}{% if row.productReference %}<div class="small text-muted">{{ row.productReference }}</div>{% endif %}</td>
+                <td>{{ labels.stock[row.type]|default(row.type) }}</td>
+                <td class="text-end">{{ row.quantity }}</td>
+                <td class="text-end">{{ row.quantityBefore }}</td>
+                <td class="text-end">{{ row.quantityAfter }}</td>
+                <td>{{ row.reason ?: '—' }}</td>
+                <td>{{ row.userFirst or row.userLast ? (row.userFirst ~ ' ' ~ row.userLast)|trim : '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-muted p-3">Aucun mouvement</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: movements.page, pages: movements.pages, param: 'page'} %}
+</div>
+
+<div class="panel mb-3">
+    <div class="panel-head"><h2 class="mb-0">Achats</h2><span class="text-muted small">{{ purchases.total }}</span></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Date</th><th>Référence</th><th>Fournisseur</th><th>Statut</th><th>Réception</th><th class="text-end">Total</th><th>Créé par</th></tr></thead>
+            <tbody>
+            {% for order in purchases.rows %}
+            <tr>
+                <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                <td class="fw-semibold">{{ order.reference }}</td>
+                <td>{{ order.supplier ? order.supplier.name : '—' }}</td>
+                <td>{{ labels.purchase[order.status]|default(order.status) }}</td>
+                <td>{{ order.receivedAt ? order.receivedAt|date('d/m/Y H:i') : '—' }}</td>
+                <td class="text-end">{{ order.total|money(shop.currency) }}</td>
+                <td>{{ order.createdBy ? order.createdBy.fullName : '—' }}</td>
+            </tr>
+            <tr>
+                <td colspan="7" class="pt-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Produit</th><th class="text-end">Commandé</th><th class="text-end">Reçu</th><th class="text-end">Reste</th><th class="text-end">Prix unitaire</th><th class="text-end">Ligne</th></tr></thead>
+                        <tbody>
+                        {% for item in purchaseItems[order.id]|default([]) %}
+                        <tr>
+                            <td>{{ item.productName }}{% if item.productReference %} <span class="text-muted">{{ item.productReference }}</span>{% endif %}</td>
+                            <td class="text-end">{{ item.quantity }}</td>
+                            <td class="text-end">{{ item.receivedQuantity }}</td>
+                            <td class="text-end">{{ item.quantity - item.receivedQuantity }}</td>
+                            <td class="text-end">{{ item.unitPrice|money(shop.currency) }}</td>
+                            <td class="text-end">{{ (item.quantity * item.unitPrice)|money(shop.currency) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-muted">Aucune ligne</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted p-3">Aucun achat</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: purchases.page, pages: purchases.pages, param: 'ppage'} %}
+</div>
+
+<div class="panel">
+    <div class="panel-head"><h2 class="mb-0">Inventaires</h2><span class="text-muted small">{{ inventories|length }}</span></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Référence</th><th>Type</th><th>Statut</th><th>Créé le</th><th>Clôturé le</th><th>Par</th><th></th></tr></thead>
+            <tbody>
+            {% for inventory in inventories %}
+            <tr>
+                <td class="fw-semibold">{{ inventory.reference }}</td>
+                <td>{{ labels.inventoryType[inventory.type]|default(inventory.type) }}</td>
+                <td>{{ labels.inventoryStatus[inventory.status]|default(inventory.status) }}</td>
+                <td>{{ inventory.createdAt|date('d/m/Y H:i') }}</td>
+                <td>{{ inventory.completedAt ? inventory.completedAt|date('d/m/Y H:i') : '—' }}</td>
+                <td>{{ inventory.createdBy ? inventory.createdBy.fullName : '—' }}</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ path('admin_shop_inventory', {id: shop.id, inventoryId: inventory.id}) }}">Lignes</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted p-3">Aucun inventaire</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if onglet == 'clients' %}
+<div class="panel mb-3">
+    <div class="panel-head">
+        <div>
+            <h2 class="mb-0">Clients</h2>
+            <p class="text-muted small mb-0">{{ customers.total }} client(s){% if q %} pour « {{ q }} »{% endif %}</p>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="onglet" value="clients">
+            <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Nom, téléphone, email" aria-label="Rechercher un client">
+            <button class="btn btn-sm btn-brand" type="submit">Filtrer</button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Client</th><th>Téléphone</th><th>Email</th><th>Adresse</th><th class="text-end">Crédit dû</th><th>Créé le</th></tr></thead>
+            <tbody>
+            {% for customer in customers.rows %}
+            <tr>
+                <td class="fw-semibold">{{ customer.fullName ?: '—' }}</td>
+                <td>{{ customer.phone ?: '—' }}</td>
+                <td>{{ customer.email ?: '—' }}</td>
+                <td>{{ customer.address ?: '—' }}</td>
+                <td class="text-end {{ customer.balance > 0 ? 'text-danger fw-semibold' : '' }}">{{ customer.balance|money(shop.currency) }}</td>
+                <td>{{ customer.createdAt|date('d/m/Y') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted p-3">Aucun client</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: customers.page, pages: customers.pages, param: 'page'} %}
+</div>
+
+<div class="panel">
+    <div class="panel-head"><h2 class="mb-0">Règlements de crédit</h2><span class="text-muted small">{{ payments.total }}</span></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Date</th><th>Client</th><th>Mode</th><th class="text-end">Montant</th><th>Note</th><th>Enregistré par</th></tr></thead>
+            <tbody>
+            {% for payment in payments.rows %}
+            <tr>
+                <td>{{ payment.createdAt|date('d/m/Y H:i') }}</td>
+                <td>{{ payment.customer ? payment.customer.fullName : '—' }}</td>
+                <td>{{ payment.methodLabel }}</td>
+                <td class="text-end">{{ payment.amount|money(shop.currency) }}</td>
+                <td>{{ payment.note ?: '—' }}</td>
+                <td>{{ payment.recordedBy ? payment.recordedBy.fullName : '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted p-3">Aucun règlement</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: payments.page, pages: payments.pages, param: 'ppage'} %}
+</div>
+{% endif %}
+
+{% if onglet == 'finance' %}
+<div class="panel mb-3">
+    <div class="panel-head"><h2 class="mb-0">Dépenses</h2><span class="text-muted small">{{ expenses.total }}</span></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Date</th><th>Catégorie</th><th>Libellé</th><th>Note</th><th class="text-end">Montant</th><th>Par</th></tr></thead>
+            <tbody>
+            {% for expense in expenses.rows %}
+            <tr>
+                <td>{{ expense.spentAt|date('d/m/Y') }}</td>
+                <td>{{ expense.categoryLabel }}</td>
+                <td class="fw-semibold">{{ expense.label }}</td>
+                <td>{{ expense.note ?: '—' }}</td>
+                <td class="text-end">{{ expense.amount|money(shop.currency) }}</td>
+                <td>{{ expense.recordedBy ? expense.recordedBy.fullName : '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted p-3">Aucune dépense</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: expenses.page, pages: expenses.pages, param: 'page'} %}
+</div>
+
+<div class="panel">
+    <div class="panel-head"><h2 class="mb-0">Sessions de caisse</h2><span class="text-muted small">{{ sessions.total }}</span></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Ouverte</th><th>Fermée</th><th>Statut</th><th class="text-end">Fond</th><th class="text-end">Attendu</th><th class="text-end">Compté</th><th class="text-end">Écart</th><th>Ouverte par</th><th>Fermée par</th><th>Notes</th></tr></thead>
+            <tbody>
+            {% for session in sessions.rows %}
+            <tr>
+                <td>{{ session.openedAt|date('d/m/Y H:i') }}</td>
+                <td>{{ session.closedAt ? session.closedAt|date('d/m/Y H:i') : '—' }}</td>
+                <td>{{ labels.cash[session.status]|default(session.status) }}</td>
+                <td class="text-end">{{ session.openingFloat|money(shop.currency) }}</td>
+                <td class="text-end">{{ session.expectedCash is not null ? session.expectedCash|money(shop.currency) : '—' }}</td>
+                <td class="text-end">{{ session.closingCounted is not null ? session.closingCounted|money(shop.currency) : '—' }}</td>
+                <td class="text-end">{{ session.difference is not null ? session.difference|money(shop.currency) : '—' }}</td>
+                <td>{{ session.openedBy ? session.openedBy.fullName : '—' }}</td>
+                <td>{{ session.closedBy ? session.closedBy.fullName : '—' }}</td>
+                <td>{{ session.notes ?: '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="10" class="text-muted p-3">Aucune session</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: sessions.page, pages: sessions.pages, param: 'ppage'} %}
+</div>
+{% endif %}
+
+{% if onglet == 'equipe' %}
+{% set owner = shop.merchant.user %}
+<div class="panel">
+    <div class="panel-head"><h2 class="mb-0">Équipe</h2></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Statut</th><th>Depuis</th></tr></thead>
+            <tbody>
+            {% if owner %}
+            <tr>
+                <td class="fw-semibold">{{ owner.fullName }}</td>
+                <td>{{ owner.email }}</td>
+                <td>{{ owner.phone ?: '—' }}</td>
+                <td>Entrepreneur</td>
+                <td>{{ owner.active ? 'Actif' : 'Inactif' }}{% if owner.suspended %} · Suspendu{% endif %}</td>
+                <td>{{ owner.createdAt|date('d/m/Y') }}</td>
+            </tr>
+            {% endif %}
+            {% for member in members %}
+            {% set user = member.user %}
+            <tr>
+                <td class="fw-semibold">{{ user.fullName }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone ?: '—' }}</td>
+                <td>{{ member.roleLabel }}</td>
+                <td>{{ member.active ? 'Actif' : 'Inactif' }}{% if not user.active %} · Compte inactif{% endif %}{% if user.suspended %} · Suspendu{% endif %}</td>
+                <td>{{ member.createdAt|date('d/m/Y') }}</td>
+            </tr>
+            {% else %}
+            {% if not owner %}
+            <tr><td colspan="6" class="text-muted p-3">Aucun membre</td></tr>
+            {% endif %}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if onglet == 'journal' %}
+<div class="panel">
+    <div class="panel-head">
+        <div>
+            <h2 class="mb-0">Journal</h2>
+            <p class="text-muted small mb-0">{{ logs.total }} action(s){% if q %} pour « {{ q }} »{% endif %}</p>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="onglet" value="journal">
+            <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Action, description, utilisateur" aria-label="Rechercher dans le journal">
+            <button class="btn btn-sm btn-brand" type="submit">Filtrer</button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Date</th><th>Action</th><th>Description</th><th>Utilisateur</th><th>IP</th></tr></thead>
+            <tbody>
+            {% for log in logs.rows %}
+            <tr>
+                <td>{{ log.createdAt|date('d/m/Y H:i') }}</td>
+                <td><code>{{ log.action }}</code></td>
+                <td>{{ log.description }}</td>
+                <td>{{ log.user ? log.user.fullName : '—' }}{% if log.user %}<div class="small text-muted">{{ log.user.email }}</div>{% endif %}</td>
+                <td class="text-muted small">{{ log.ipAddress ?: '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted p-3">Aucune activité</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_shop_pager.html.twig' with {page: logs.page, pages: logs.pages, param: 'page'} %}
+</div>
+{% endif %}
+{% endblock %}

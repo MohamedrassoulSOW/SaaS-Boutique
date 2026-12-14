@@ -594,6 +594,36 @@ class AdminController extends AbstractController
     }
 
     /**
+     * Détache un compte sans entreprise : les ventes et le journal restent, sans auteur.
+     */
+    private function detachUserReferences(EntityManagerInterface $em, User $user): void
+    {
+        $em->createQuery('DELETE FROM App\Entity\Notification n WHERE n.user = :user')
+            ->setParameter('user', $user)
+            ->execute();
+
+        foreach ($user->getShopMemberships()->toArray() as $membership) {
+            $user->getShopMemberships()->removeElement($membership);
+            $em->remove($membership);
+        }
+
+        foreach ([
+            'UPDATE App\Entity\ActivityLog a SET a.user = NULL WHERE a.user = :user',
+            'UPDATE App\Entity\Sale s SET s.soldBy = NULL WHERE s.soldBy = :user',
+            'UPDATE App\Entity\StockMovement sm SET sm.createdBy = NULL WHERE sm.createdBy = :user',
+            'UPDATE App\Entity\PurchaseOrder po SET po.createdBy = NULL WHERE po.createdBy = :user',
+            'UPDATE App\Entity\Inventory i SET i.createdBy = NULL WHERE i.createdBy = :user',
+            'UPDATE App\Entity\Expense e SET e.recordedBy = NULL WHERE e.recordedBy = :user',
+            'UPDATE App\Entity\CustomerPayment cp SET cp.recordedBy = NULL WHERE cp.recordedBy = :user',
+            'UPDATE App\Entity\CashSession cs SET cs.openedBy = NULL WHERE cs.openedBy = :user',
+            'UPDATE App\Entity\CashSession cs SET cs.closedBy = NULL WHERE cs.closedBy = :user',
+            'UPDATE App\Entity\ShopContract c SET c.createdBy = NULL WHERE c.createdBy = :user',
+        ] as $dql) {
+            $em->createQuery($dql)->setParameter('user', $user)->execute();
+        }
+    }
+
+    /**
      * Supprime un entrepreneur et ses données liées (entreprises, ventes, abonnement…).
      */
     private function purgeMerchant(EntityManagerInterface $em, Merchant $merchant): void
@@ -1243,6 +1273,63 @@ class AdminController extends AbstractController
             $logger->log('admin.suspend', ($user->isSuspended() ? 'Suspension' : 'Réactivation').' de '.$user->getEmail(), $admin);
             $mailer->sendAccountStatus($user, $user->isSuspended());
             $this->addFlash('success', 'Statut utilisateur mis à jour. Un email a été envoyé.');
+        }
+
+        return $this->redirectToRoute('admin_users');
+    }
+
+    #[Route('/users/{id}/delete', name: 'admin_user_delete', methods: ['POST'])]
+    public function deleteUser(
+        User $user,
+        Request $request,
+        EntityManagerInterface $em,
+        ActivityLogger $logger,
+        #[Autowire(service: 'limiter.admin_operations')]
+        RateLimiterFactory $rateLimiter,
+    ): Response {
+        if ($user->getId() === $this->getUser()?->getId()) {
+            $this->addFlash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');
+
+            return $this->redirectToRoute('admin_users');
+        }
+        if (!$this->isCsrfTokenValid('delete_user'.$user->getId(), $request->request->get('_token'))) {
+            $this->addFlash('danger', 'Jeton de sécurité invalide.');
+
+            return $this->redirectToRoute('admin_users');
+        }
+        if (!$rateLimiter->create('admin_delete')->consume(1)->isAccepted()) {
+            $this->addFlash('danger', 'Trop de requêtes. Réessayez dans une minute.');
+
+            return $this->redirectToRoute('admin_users');
+        }
+
+        $email = (string) $user->getEmail();
+        $merchant = $user->getMerchant();
+
+        try {
+            $em->wrapInTransaction(function () use ($em, $user, $merchant) {
+                if ($merchant) {
+                    $this->purgeMerchant($em, $merchant);
+
+                    return;
+                }
+
+                $this->detachUserReferences($em, $user);
+                $em->remove($user);
+            });
+
+            /** @var User $admin */
+            $admin = $this->getUser();
+            $logger->log(
+                'admin.user_delete',
+                ($merchant ? 'Utilisateur et entreprises supprimés : ' : 'Utilisateur supprimé : ').$email,
+                $admin
+            );
+            $this->addFlash('success', $merchant
+                ? 'Utilisateur supprimé, ainsi que ses entreprises et leurs données.'
+                : 'Utilisateur supprimé.');
+        } catch (\Throwable) {
+            $this->addFlash('danger', 'Impossible de supprimer cet utilisateur. Des données liées bloquent encore la suppression.');
         }
 
         return $this->redirectToRoute('admin_users');

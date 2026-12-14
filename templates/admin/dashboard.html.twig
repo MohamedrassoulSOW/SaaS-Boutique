@@ -201,10 +201,13 @@
             <tbody>
             {% for row in shopReports %}
             <tr>
-                <td class="fw-semibold">{{ row.shop.name }}</td>
+                <td class="fw-semibold"><a href="{{ path('admin_shop_show', {id: row.shop.id}) }}">{{ row.shop.name }}</a></td>
                 <td class="text-end">{{ row.month|money(row.shop.currency) }}</td>
                 <td class="text-end">{{ row.all|money(row.shop.currency) }}</td>
-                <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ path('admin_shop_report', {id: row.shop.id}) }}">Rapport</a></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-brand" href="{{ path('admin_shop_show', {id: row.shop.id}) }}">Fiche</a>
+                    <a class="btn btn-sm btn-outline-brand" href="{{ path('admin_shop_report', {id: row.shop.id}) }}">Rapport</a>
+                </td>
             </tr>
             {% else %}
             <tr><td colspan="4" class="text-muted p-3">Aucune boutique</td></tr>

@@ -1,0 +1,6 @@
+<div class="d-flex flex-wrap gap-2 mb-4">
+    {% for key, label in tabs %}
+        <a class="btn btn-sm {{ onglet == key ? 'btn-brand' : 'btn-outline-brand' }}" href="{{ path('admin_shop_show', {id: shop.id, onglet: key}) }}">{{ label }}</a>
+    {% endfor %}
+    <a class="btn btn-sm btn-outline-brand" href="{{ path('admin_shop_report', {id: shop.id}) }}">Rapport financier</a>
+</div>

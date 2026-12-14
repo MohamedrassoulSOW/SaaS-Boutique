@@ -1,0 +1,22 @@
+{% if pages > 1 %}
+{% set param = param|default('page') %}
+<nav class="px-3 pb-3 pt-2" aria-label="Pagination">
+    <ul class="pagination pagination-sm mb-0 justify-content-center">
+        <li class="page-item {{ page <= 1 ? 'disabled' }}">
+            {% if param == 'ppage' %}
+                <a class="page-link" href="{{ path('admin_shop_show', app.request.query.all|merge({id: shop.id, ppage: page - 1})) }}">Précédent</a>
+            {% else %}
+                <a class="page-link" href="{{ path('admin_shop_show', app.request.query.all|merge({id: shop.id, page: page - 1})) }}">Précédent</a>
+            {% endif %}
+        </li>
+        <li class="page-item disabled"><span class="page-link">{{ page }} / {{ pages }}</span></li>
+        <li class="page-item {{ page >= pages ? 'disabled' }}">
+            {% if param == 'ppage' %}
+                <a class="page-link" href="{{ path('admin_shop_show', app.request.query.all|merge({id: shop.id, ppage: page + 1})) }}">Suivant</a>
+            {% else %}
+                <a class="page-link" href="{{ path('admin_shop_show', app.request.query.all|merge({id: shop.id, page: page + 1})) }}">Suivant</a>
+            {% endif %}
+        </li>
+    </ul>
+</nav>
+{% endif %}

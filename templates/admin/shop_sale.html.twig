@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+{% block title %}Vente {{ sale.reference }} — Admin{% endblock %}
+{% block body %}
+<section class="dash-hero">
+    <div class="dash-hero-main">
+        <div class="dash-eyebrow">{{ shop.name }}</div>
+        <h1 class="page-title h2">{{ sale.reference }}</h1>
+        <p class="dash-subtitle">
+            {{ sale.soldAt|date('d/m/Y H:i') }}
+            · {{ labels.saleStatus[sale.status]|default(sale.status) }}
+            · {{ labels.payment[sale.paymentMethod]|default(sale.paymentMethod) }}
+            {% if invoiceNumber %}· Facture {{ invoiceNumber }}{% endif %}
+        </p>
+    </div>
+    <div class="dash-hero-aside">
+        <a href="{{ path('admin_shop_show', {id: shop.id, onglet: 'ventes'}) }}" class="btn btn-outline-brand">Toutes les ventes</a>
+    </div>
+</section>
+
+{% include 'admin/_shop_nav.html.twig' %}
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="mb-0">Vente</h2></div>
+            <table class="table mb-0">
+                <tbody>
+                <tr><th>Client</th><td>{{ sale.customer ? sale.customer.fullName : 'Comptoir' }}{% if sale.customer and sale.customer.phone %}<div class="small text-muted">{{ sale.customer.phone }}</div>{% endif %}</td></tr>
+                <tr><th>Vendeur</th><td>{{ sale.soldBy ? sale.soldBy.fullName : '—' }}</td></tr>
+                <tr><th>Sous-total</th><td>{{ sale.subtotal|money(shop.currency) }}</td></tr>
+                <tr><th>Remise</th><td>{{ sale.discount|money(shop.currency) }}</td></tr>
+                <tr><th>TVA</th><td>{{ sale.taxAmount|money(shop.currency) }} ({{ sale.taxRate|number_format(2, ',', ' ') }} %) · prix {{ sale.pricesIncludeTax ? 'TTC' : 'HT' }}</td></tr>
+                <tr><th>Total</th><td class="fw-semibold">{{ sale.total|money(shop.currency) }}</td></tr>
+                <tr><th>Payé</th><td>{{ sale.amountPaid|money(shop.currency) }}</td></tr>
+                <tr><th>Reste</th><td>{{ (sale.total - sale.amountPaid)|money(shop.currency) }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head"><h2 class="mb-0">Lignes</h2></div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+            <tr>
+                <th>Produit</th>
+                <th class="text-end">Qté</th>
+                <th class="text-end">Prix</th>
+                <th class="text-end">Coût</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">Marge</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for line in lines %}
+            {% set lineTotal = line.quantity * line.unitPrice %}
+            {% set lineCost = line.unitCost is not null ? line.quantity * line.unitCost : null %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if line.photoMime %}
+                            <img src="{{ path('admin_shop_product_photo', {id: shop.id, productId: line.productId}) }}" alt="" width="36" height="36" style="object-fit:cover">
+                        {% endif %}
+                        <div>
+                            {{ line.productName }}
+                            {% if line.productReference %}<div class="small text-muted">{{ line.productReference }}</div>{% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td class="text-end">{{ line.quantity }}</td>
+                <td class="text-end">{{ line.unitPrice|money(shop.currency) }}</td>
+                <td class="text-end">{{ line.unitCost is not null ? line.unitCost|money(shop.currency) : '—' }}</td>
+                <td class="text-end">{{ lineTotal|money(shop.currency) }}</td>
+                <td class="text-end">{{ lineCost is not null ? (lineTotal - lineCost)|money(shop.currency) : '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted p-3">Aucune ligne</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -5,7 +5,7 @@
     <div>
         <div class="text-muted small mb-1">Plateforme</div>
         <h1 class="page-title h2 mb-0">Entreprises</h1>
-        <p class="text-muted mb-0">Chiffre d'affaires des ventes terminées, et rapport de chaque boutique.</p>
+        <p class="text-muted mb-0">Chiffre d'affaires, et fiche détaillée de chaque boutique.</p>
     </div>
     <a href="{{ path('admin_shop_new') }}" class="btn btn-brand">Créer une entreprise</a>
 </div>
@@ -29,7 +29,7 @@
 {% set shop = row.shop %}
 <tr>
     <td class="fw-semibold">
-        <a href="{{ path('admin_shop_report', {id: shop.id}) }}">{{ shop.name }}</a>
+        <a href="{{ path('admin_shop_show', {id: shop.id}) }}">{{ shop.name }}</a>
         <div class="small text-muted">{{ row.salesAll }} vente(s)</div>
     </td>
     <td>
@@ -57,7 +57,8 @@
         {% endif %}
     </td>
     <td class="text-end text-nowrap">
-        <a class="btn btn-sm btn-brand" href="{{ path('admin_shop_report', {id: shop.id}) }}">Rapport</a>
+        <a class="btn btn-sm btn-brand" href="{{ path('admin_shop_show', {id: shop.id}) }}">Fiche</a>
+        <a class="btn btn-sm btn-outline-brand" href="{{ path('admin_shop_report', {id: shop.id}) }}">Rapport</a>
         {% if shop.contract %}
             <a class="btn btn-sm btn-outline-brand" href="{{ path('admin_contract_show', {id: shop.contract.id}) }}">Contrat</a>
         {% endif %}

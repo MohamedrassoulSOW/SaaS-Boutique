@@ -13,12 +13,23 @@
     <td>{{ u.email }}</td>
     <td>{{ u.roles|join(', ') }}</td>
     <td>{% if u.suspended %}<span class="badge text-bg-danger">Suspendu</span>{% else %}<span class="badge text-bg-success">Actif</span>{% endif %}</td>
-    <td class="text-end">
-        {% if not u.admin %}
-        <form method="post" action="{{ path('admin_user_toggle_suspend', {id: u.id}) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('suspend' ~ u.id) }}">
-            <button class="btn btn-sm btn-outline-warning">{{ u.suspended ? 'Réactiver' : 'Suspendre' }}</button>
-        </form>
+    <td class="text-end text-nowrap">
+        {% if u.id == app.user.id %}
+            <span class="text-muted small">Vous</span>
+        {% else %}
+            {% if not u.admin %}
+            <form class="d-inline" method="post" action="{{ path('admin_user_toggle_suspend', {id: u.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('suspend' ~ u.id) }}">
+                <button class="btn btn-sm btn-outline-warning">{{ u.suspended ? 'Réactiver' : 'Suspendre' }}</button>
+            </form>
+            {% endif %}
+            <form class="d-inline" method="post" action="{{ path('admin_user_delete', {id: u.id}) }}"
+                  data-confirm="{% if u.merchant %}Supprimer {{ u.fullName }} et toutes ses entreprises, ventes et stocks ? Cette action est définitive.{% elseif u.admin %}Supprimer le compte administrateur de {{ u.fullName }} ?{% else %}Supprimer le compte de {{ u.fullName }} ? Les ventes déjà enregistrées sont conservées.{% endif %}"
+                  data-confirm-title="Supprimer l'utilisateur"
+                  data-confirm-label="Supprimer">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_user' ~ u.id) }}">
+                <button class="btn btn-sm btn-outline-danger">Suppr.</button>
+            </form>
         {% endif %}
     </td>
 </tr>
